@@ -164,6 +164,7 @@ export default function Contact() {
               <p className="text-gray-500 text-xs sm:text-sm mb-3 sm:mb-4">{t('contact.info.socialDesc')}</p>
               <div className="flex justify-center gap-4">
                 <a href="https://www.instagram.com/digitalproxima317" target="_blank" rel="noreferrer" className="text-xs sm:text-sm text-gray-600 hover:text-gray-900 transition font-medium">Instagram</a>
+                <a href="https://www.facebook.com/share/1B8AiTaYSD/" target="_blank" rel="noreferrer" className="text-xs sm:text-sm text-gray-600 hover:text-gray-900 transition font-medium">Facebook</a>
                 <a href="https://www.tiktok.com/@proxima..digital" target="_blank" rel="noreferrer" className="text-xs sm:text-sm text-gray-600 hover:text-gray-900 transition font-medium">TikTok</a>
                 <a href="https://www.linkedin.com/in/proxima-digital-7a1638414" target="_blank" rel="noreferrer" className="text-xs sm:text-sm text-gray-600 hover:text-gray-900 transition font-medium">LinkedIn</a>
               </div>
@@ -176,7 +177,7 @@ export default function Contact() {
                 {t('contact.info.consultationDesc')}
               </p>
               <a
-                href="https://wa.me/222615040793?text=Bonjour,%20je%20souhaite%20une%20consultation%20gratuite"
+                href="https://wa.me/212615040793?text=Bonjour,%20je%20souhaite%20une%20consultation%20gratuite"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-2 bg-white text-blue-600 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold hover:bg-gray-100 transition-all active:scale-[0.98]"
@@ -218,7 +219,9 @@ export default function Contact() {
               <h3 className="text-xs sm:text-sm font-semibold text-white mb-3 sm:mb-4">{t('footer.contactTitle')}</h3>
               <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
                 <li><a href="mailto:digitalproxima317@gmail.com" className="hover:text-white transition">{t('nav.contact')}</a></li>
+                <li><a href="https://wa.me/212615040793" target="_blank" rel="noreferrer" className="hover:text-white transition">WhatsApp</a></li>
                 <li><a href="https://www.instagram.com/digitalproxima317" target="_blank" rel="noreferrer" className="hover:text-white transition">Instagram</a></li>
+                <li><a href="https://www.facebook.com/share/1B8AiTaYSD/" target="_blank" rel="noreferrer" className="hover:text-white transition">Facebook</a></li>
                 <li><a href="https://www.tiktok.com/@proxima..digital" target="_blank" rel="noreferrer" className="hover:text-white transition">TikTok</a></li>
                 <li><a href="https://www.linkedin.com/in/proxima-digital-7a1638414" target="_blank" rel="noreferrer" className="hover:text-white transition">LinkedIn</a></li>
               </ul>

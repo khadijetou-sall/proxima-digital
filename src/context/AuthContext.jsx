@@ -22,7 +22,7 @@ export function AuthProvider({ children }) {
   const adminLogin = useCallback(async (email, password) => {
     const res = await adminAPI.login({ email, password });
     localStorage.setItem('token', res.data.token);
-    setUser(res.data.admin);
+    setUser({ ...res.data.admin, isAdmin: true });
     return res.data;
   }, []);
   const register = useCallback(async (name, email, password) => {

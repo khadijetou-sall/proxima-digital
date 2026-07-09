@@ -51,7 +51,7 @@ export default function NewsletterSignup({ dark = false }) {
             placeholder={t('newsletter.placeholder')}
             className={`w-full pl-10 pr-4 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 transition ${
               dark
-                ? 'bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 focus:ring-purple-500/20 focus:border-purple-500'
+                ? 'bg-gray-800 border border-gray-700 text-white placeholder:text-gray-500 focus:ring-blue-500/20 focus:border-blue-500'
                 : 'bg-white border border-gray-200 text-gray-900 placeholder:text-gray-400 focus:ring-blue-500/20 focus:border-blue-500'
             }`}
           />
@@ -61,7 +61,7 @@ export default function NewsletterSignup({ dark = false }) {
           disabled={status === 'loading'}
           className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all active:scale-[0.98] disabled:opacity-60 ${
             dark
-              ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white hover:shadow-lg hover:shadow-purple-500/25'
+              ? 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white hover:shadow-lg hover:shadow-blue-500/25'
               : 'bg-gradient-to-r from-blue-600 to-cyan-500 text-white hover:shadow-lg hover:shadow-blue-500/25'
           }`}
         >

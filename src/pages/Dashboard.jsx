@@ -1,40 +1,36 @@
 import { useState, useEffect } from 'react'
-import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { projectAPI, deliverableAPI } from '../api/axios'
-import LanguageSelector from '../components/LanguageSelector'
+import { projectAPI } from '../api/axios'
+import { PROJECT_TYPE_LABELS, STATUS_CONFIG } from '../data/projectTypes'
 import {
-  LayoutDashboard, FolderOpen, Download, LogOut, Menu, X,
-  Clock, CheckCircle, AlertCircle, ArrowRight, FileText, Image, ExternalLink, ChevronRight,
-  User, Package, TrendingUp, Calendar, ChevronLeft, FileDown, Eye, Layers,
+  LayoutDashboard, FolderOpen, LogOut, Menu, X,
+  Clock, AlertCircle, Eye, CheckCircle, ArrowRight,
+  User, Plus, Calendar, ChevronRight, ChevronLeft, FileText,
+  TrendingUp, Package, Receipt, CreditCard, CheckSquare, Settings,
+  Bug, Search, Handshake, Users,
 } from 'lucide-react'
 
 const navItems = [
-  { id: 'dashboard', label: 'dashboard.nav.dashboard', icon: LayoutDashboard },
-  { id: 'projects', label: 'dashboard.nav.projects', icon: FolderOpen },
-  { id: 'deliverables', label: 'dashboard.nav.deliverables', icon: Download },
+  { id: 'dashboard', label: 'Vue d\'ensemble', icon: LayoutDashboard },
+  { id: 'projects', label: 'Mes projets', icon: FolderOpen },
+  { id: 'quotes', label: 'Devis', icon: FileText },
+  { id: 'invoices', label: 'Factures', icon: Receipt },
+  { id: 'payments', label: 'Paiements', icon: CreditCard },
+  { id: 'tasks', label: 'Tâches', icon: CheckSquare },
+  { id: 'partner', label: 'Partenariat', icon: Handshake },
+  { id: 'collaboration', label: 'Collaboration', icon: Users },
+  { id: 'profile', label: 'Profil', icon: Settings },
 ]
 
-const statusConfig = {
-  pending: { label: 'dashboard.statusPending', icon: Clock, class: 'bg-amber-50 text-amber-600' },
-  'in-progress': { label: 'dashboard.statusInProgress', icon: AlertCircle, class: 'bg-blue-50 text-blue-600' },
-  completed: { label: 'dashboard.statusCompleted', icon: CheckCircle, class: 'bg-emerald-50 text-emerald-600' },
-}
-
-const defaultSteps = [
-  { label: 'dashboard.stepBrief', key: 'brief' },
-  { label: 'dashboard.stepDesign', key: 'design' },
-  { label: 'dashboard.stepDev', key: 'dev' },
-  { label: 'dashboard.stepFinal', key: 'final' },
-]
-
-function getStepProgress(progress) {
-  if (progress >= 100) return { done: 4, current: -1 }
-  if (progress >= 75) return { done: 3, current: 3 }
-  if (progress >= 50) return { done: 2, current: 2 }
-  if (progress >= 25) return { done: 1, current: 1 }
-  return { done: 0, current: 0 }
+const statusIcons = {
+  pending: Clock,
+  analysis: Search,
+  quotation: FileText,
+  in_progress: AlertCircle,
+  testing: Bug,
+  delivered: Package,
+  completed: CheckCircle,
 }
 
 export default function Dashboard() {
@@ -44,7 +40,6 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true)
   const [selectedProject, setSelectedProject] = useState(null)
   const { user, logout } = useAuth()
-  const { t } = useTranslation()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -59,37 +54,31 @@ export default function Dashboard() {
     navigate('/')
   }
 
-  const handleDownload = async (deliverableId, name) => {
-    try {
-      const res = await deliverableAPI.download(deliverableId)
-      const url = window.URL.createObjectURL(new Blob([res.data]))
-      const a = document.createElement('a')
-      a.href = url
-      const ext = res.headers['content-type']?.split('/')[1] || '';
-      a.download = name + '.' + ext
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      window.URL.revokeObjectURL(url)
-    } catch (err) {
-      if (err.response?.status === 404) {
-        alert(t('dashboard.deliverableNotFound'))
-      }
-    }
-  }
-
   const activeCount = projects.filter((p) => p.status !== 'completed').length
   const completedCount = projects.filter((p) => p.status === 'completed').length
   const pendingCount = projects.filter((p) => p.status === 'pending').length
-  const allDeliverables = projects.flatMap((p) =>
-    (p.deliverables || []).map((d) => ({ ...d, projectName: p.name, projectId: p.id }))
-  )
+
+  const statusStyle = (status) => {
+    const cfg = STATUS_CONFIG[status]
+    return cfg?.class || 'bg-gray-50 text-gray-600 border-gray-200'
+  }
+
+  const handleNavigate = (path) => {
+    setSidebarOpen(false)
+    navigate(path)
+  }
 
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard': return renderDashboard()
       case 'projects': return renderProjects()
-      case 'deliverables': return renderDeliverables()
+      case 'quotes': handleNavigate('/dashboard/quotes'); return null
+      case 'invoices': handleNavigate('/dashboard/invoices'); return null
+      case 'payments': handleNavigate('/dashboard/payments'); return null
+      case 'tasks': handleNavigate('/dashboard/tasks'); return null
+      case 'partner': handleNavigate('/partner'); return null
+      case 'collaboration': handleNavigate('/dashboard/collaboration'); return null
+      case 'profile': handleNavigate('/dashboard/profile'); return null
       default: return renderDashboard()
     }
   }
@@ -97,53 +86,54 @@ export default function Dashboard() {
   const renderDashboard = () => (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-gray-900">{t('dashboard.greeting', { name: user?.name || 'Client' })}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t('dashboard.greetingSub')}</p>
+        <h1 className="text-2xl font-semibold text-gray-900">Bonjour, {user?.name || 'Client'}</h1>
+        <p className="text-sm text-gray-500 mt-1">Bienvenue sur votre espace client</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
           <FolderOpen className="w-5 h-5 text-blue-600 mb-3" />
           <p className="text-2xl font-semibold text-gray-900">{projects.length}</p>
-          <p className="text-xs text-gray-500 mt-0.5">{t('dashboard.stats.totalProjects')}</p>
+          <p className="text-xs text-gray-500 mt-0.5">Total projets</p>
         </div>
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
           <TrendingUp className="w-5 h-5 text-cyan-600 mb-3" />
           <p className="text-2xl font-semibold text-gray-900">{activeCount}</p>
-          <p className="text-xs text-gray-500 mt-0.5">{t('dashboard.stats.inProgress')}</p>
+          <p className="text-xs text-gray-500 mt-0.5">En cours</p>
         </div>
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
           <CheckCircle className="w-5 h-5 text-emerald-600 mb-3" />
           <p className="text-2xl font-semibold text-gray-900">{completedCount}</p>
-          <p className="text-xs text-gray-500 mt-0.5">{t('dashboard.stats.completed')}</p>
+          <p className="text-xs text-gray-500 mt-0.5">Terminés</p>
         </div>
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
           <Clock className="w-5 h-5 text-amber-600 mb-3" />
           <p className="text-2xl font-semibold text-gray-900">{pendingCount}</p>
-          <p className="text-xs text-gray-500 mt-0.5">{t('dashboard.stats.pending')}</p>
+          <p className="text-xs text-gray-500 mt-0.5">En attente</p>
         </div>
       </div>
 
       {projects.length > 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100">
           <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-gray-900">{t('dashboard.recentProjects')}</h2>
-            <button onClick={() => setActiveTab('projects')} className="text-xs text-blue-600 hover:text-blue-700 font-medium">{t('dashboard.viewAll')}</button>
+            <h2 className="text-sm font-semibold text-gray-900">Projets récents</h2>
+            <button onClick={() => setActiveTab('projects')} className="text-xs text-blue-600 hover:text-blue-700 font-medium">Voir tout</button>
           </div>
           <div className="divide-y divide-gray-50">
             {projects.slice(0, 3).map((p) => {
-              const StatusIcon = statusConfig[p.status]?.icon || Clock
+              const Icon = statusIcons[p.status] || Clock
+              const cfg = STATUS_CONFIG[p.status]
               return (
-                <div key={p.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50/50 transition cursor-pointer" onClick={() => { setSelectedProject(p); setActiveTab('projects') }}>
+                <div key={p._id || p.id} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50/50 transition cursor-pointer" onClick={() => { setSelectedProject(p); setActiveTab('projects') }}>
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{p.name}</p>
+                    <p className="text-sm font-medium text-gray-900">{p.projectTitle}</p>
                     <p className="text-xs text-gray-400 mt-0.5">
-                      {p.type === 'pack' ? `Pack ${p.pack}` : p.customDescription || t('dashboard.customProject')}
+                      {PROJECT_TYPE_LABELS[p.projectType] || p.projectType}
                     </p>
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${statusConfig[p.status]?.class}`}>
-                    <StatusIcon className="w-3 h-3" />
-                    {t(statusConfig[p.status]?.label)}
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${statusStyle(p.status)}`}>
+                    <Icon className="w-3 h-3" />
+                    {cfg?.label || p.status}
                   </span>
                 </div>
               )
@@ -152,23 +142,47 @@ export default function Dashboard() {
         </div>
       )}
 
-      {activeCount > 0 && (
-        <div className="bg-gradient-to-r from-blue-600 to-cyan-500 rounded-xl p-5 shadow-lg">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm font-semibold text-white">{t('dashboard.inProgressBanner', { count: activeCount })}</p>
-              <p className="text-xs text-blue-100 mt-0.5">{t('dashboard.inProgressSub')}</p>
-            </div>
-            <button onClick={() => setActiveTab('projects')} className="text-xs text-white bg-white/20 px-3 py-1.5 rounded-lg hover:bg-white/30 transition">{t('dashboard.inProgressView')}</button>
+      <button
+        onClick={() => navigate('/dashboard/projects/new')}
+        className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 rounded-xl p-5 text-left shadow-lg hover:shadow-xl transition-all group"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-semibold text-white">Nouveau projet</p>
+            <p className="text-xs text-blue-100 mt-0.5">Soumettez votre cahier des charges en quelques minutes</p>
           </div>
+          <Plus className="w-5 h-5 text-white group-hover:rotate-90 transition-transform" />
         </div>
-      )}
+      </button>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onClick={() => navigate('/dashboard/quotes')} className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 text-left hover:border-blue-200 hover:shadow-md transition-all group">
+          <FileText className="w-5 h-5 text-blue-600 mb-3 group-hover:scale-110 transition-transform" />
+          <p className="text-sm font-semibold text-gray-900">Devis</p>
+          <p className="text-xs text-gray-400 mt-0.5">Voir mes devis</p>
+        </button>
+        <button onClick={() => navigate('/dashboard/invoices')} className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 text-left hover:border-emerald-200 hover:shadow-md transition-all group">
+          <Receipt className="w-5 h-5 text-emerald-600 mb-3 group-hover:scale-110 transition-transform" />
+          <p className="text-sm font-semibold text-gray-900">Factures</p>
+          <p className="text-xs text-gray-400 mt-0.5">Gérer mes factures</p>
+        </button>
+        <button onClick={() => navigate('/dashboard/payments')} className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 text-left hover:border-amber-200 hover:shadow-md transition-all group">
+          <CreditCard className="w-5 h-5 text-amber-600 mb-3 group-hover:scale-110 transition-transform" />
+          <p className="text-sm font-semibold text-gray-900">Paiements</p>
+          <p className="text-xs text-gray-400 mt-0.5">Payer en ligne</p>
+        </button>
+        <button onClick={() => navigate('/dashboard/tasks')} className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 text-left hover:border-purple-200 hover:shadow-md transition-all group">
+          <CheckSquare className="w-5 h-5 text-purple-600 mb-3 group-hover:scale-110 transition-transform" />
+          <p className="text-sm font-semibold text-gray-900">Tâches</p>
+          <p className="text-xs text-gray-400 mt-0.5">Suivi des tâches</p>
+        </button>
+      </div>
 
       {!loading && projects.length === 0 && (
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
           <Package className="w-12 h-12 text-gray-200 mx-auto mb-4" />
-          <p className="text-gray-500 text-sm">{t('dashboard.emptyTitle')}</p>
-          <p className="text-gray-400 text-xs mt-1">{t('dashboard.emptySub')}</p>
+          <p className="text-gray-500 text-sm">Aucun projet pour le moment</p>
+          <p className="text-gray-400 text-xs mt-1">Créez votre premier projet pour commencer</p>
         </div>
       )}
     </div>
@@ -178,9 +192,17 @@ export default function Dashboard() {
     if (selectedProject) return renderProjectDetail()
     return (
       <div className="space-y-8">
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">{t('dashboard.projectsTitle')}</h1>
-          <p className="text-sm text-gray-500 mt-1">{t('dashboard.projectsSub')}</p>
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-gray-900">Mes projets</h1>
+            <p className="text-sm text-gray-500 mt-1">{projects.length} projet{projects.length !== 1 ? 's' : ''}</p>
+          </div>
+          <button
+            onClick={() => navigate('/dashboard/projects/new')}
+            className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-cyan-500 text-white px-4 py-2 rounded-xl text-sm font-medium hover:shadow-lg hover:shadow-blue-500/25 transition-all active:scale-[0.98]"
+          >
+            <Plus className="w-4 h-4" /> Nouveau projet
+          </button>
         </div>
 
         {loading ? (
@@ -190,100 +212,39 @@ export default function Dashboard() {
         ) : projects.length === 0 ? (
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
             <Package className="w-12 h-12 text-gray-200 mx-auto mb-4" />
-            <p className="text-gray-500 text-sm">{t('dashboard.projectsEmpty')}</p>
+            <p className="text-gray-500 text-sm">Aucun projet</p>
+            <p className="text-gray-400 text-xs mt-1">Créez votre premier projet pour commencer</p>
           </div>
         ) : (
-          <div className="grid gap-6">
+          <div className="grid gap-4">
             {projects.map((p) => {
-              const StatusIcon = statusConfig[p.status]?.icon || Clock
-              const steps = defaultSteps
-              const stepProgress = getStepProgress(p.progress)
+              const Icon = statusIcons[p.status] || Clock
+              const cfg = STATUS_CONFIG[p.status]
               return (
-                <div key={p.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+                <div key={p._id || p.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-5 space-y-3 hover:border-gray-200 transition cursor-pointer" onClick={() => setSelectedProject(p)}>
                   <div className="flex items-start justify-between">
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-semibold text-gray-900">{p.name}</h3>
+                      <h3 className="text-base font-semibold text-gray-900">{p.projectTitle}</h3>
                       <p className="text-xs text-gray-400 mt-0.5">
-                        {p.type === 'pack'
-                          ? t('dashboard.pack') + ' ' + p.pack
-                          : t('dashboard.customProject')
-                        }
-                        {p.deadline ? ' · ' + t('dashboard.deadline') + ' : ' + p.deadline : ''}
+                        {PROJECT_TYPE_LABELS[p.projectType] || p.projectType}
+                        {p.urgency ? ` · Urgence: ${p.urgency}` : ''}
                       </p>
                     </div>
-                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 ${statusConfig[p.status]?.class}`}>
-                      <StatusIcon className="w-3 h-3" />
-                      {t(statusConfig[p.status]?.label)}
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border shrink-0 ${statusStyle(p.status)}`}>
+                      <Icon className="w-3 h-3" />
+                      {cfg?.label || p.status}
                     </span>
                   </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-medium text-gray-700">{t('dashboard.progress')}</span>
-                      <span className="text-xs font-semibold text-gray-500">{p.progress}%</span>
-                    </div>
-                    <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-1000 ease-out ${
-                          p.status === 'completed' ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-cyan-500'
-                        }`}
-                        style={{ width: `${p.progress}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {steps.map((step, i) => {
-                      const isDone = i < stepProgress.done
-                      const isCurrent = i === stepProgress.current
-                      return (
-                        <div
-                          key={step.key}
-                          className={`text-center p-3 rounded-lg border transition ${
-                            isDone
-                              ? 'bg-emerald-50 border-emerald-200'
-                              : isCurrent
-                              ? 'bg-blue-50 border-blue-200'
-                              : 'bg-gray-50 border-gray-100'
-                          }`}
-                        >
-                          <div className={`w-7 h-7 rounded-full flex items-center justify-center mx-auto mb-1.5 transition ${
-                            isDone ? 'bg-emerald-500' : isCurrent ? 'bg-blue-500' : 'bg-gray-300'
-                          }`}>
-                            {isDone ? (
-                              <CheckCircle className="w-4 h-4 text-white" />
-                            ) : isCurrent ? (
-                              <Clock className="w-3.5 h-3.5 text-white" />
-                            ) : (
-                              <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                            )}
-                          </div>
-                          <p className={`text-[11px] leading-tight ${
-                            isDone ? 'text-emerald-700 font-medium' : isCurrent ? 'text-blue-700 font-medium' : 'text-gray-400'
-                          }`}>{t(step.label)}</p>
-                        </div>
-                      )
-                    })}
-                  </div>
-
                   {p.description && (
-                    <p className="text-sm text-gray-500 border-t border-gray-50 pt-3">{p.description}</p>
+                    <p className="text-sm text-gray-500 line-clamp-2">{p.description}</p>
                   )}
-
                   <div className="flex items-center justify-between pt-1">
-                    {p.deadline && (
-                      <div className="flex items-center gap-1.5 text-xs text-gray-400">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {t('dashboard.deadline') + ' : ' + p.deadline}
-                      </div>
-                    )}
-                    <button
-                      onClick={() => setSelectedProject(p)}
-                      className="ml-auto inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 transition"
-                    >
-                      {t('dashboard.viewDetails')}
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
+                    <span className="text-xs text-gray-400">
+                      {new Date(p.createdAt).toLocaleDateString('fr-FR')}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:text-blue-700">
+                      Détails <ChevronRight className="w-3 h-3" />
+                    </span>
                   </div>
                 </div>
               )
@@ -297,185 +258,104 @@ export default function Dashboard() {
   const renderProjectDetail = () => {
     const p = selectedProject
     if (!p) return null
-    const StatusIcon = statusConfig[p.status]?.icon || Clock
-    const steps = defaultSteps
-    const stepProgress = getStepProgress(p.progress)
+    const Icon = statusIcons[p.status] || Clock
+    const cfg = STATUS_CONFIG[p.status]
 
     return (
-      <div className="space-y-8">
-        <button
-          onClick={() => setSelectedProject(null)}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-700 transition"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          {t('dashboard.detailBack')}
-        </button>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <button
+            onClick={() => setSelectedProject(null)}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-500 hover:text-gray-700 transition"
+          >
+            <ChevronLeft className="w-4 h-4" />
+            Retour aux projets
+          </button>
+          <Link
+            to={`/dashboard/projects/${p._id || p.id}`}
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700"
+          >
+            Voir la conversation <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
 
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-6">
+        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-2xl font-semibold text-gray-900">{p.name}</h1>
+              <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">
+                {PROJECT_TYPE_LABELS[p.projectType] || p.projectType}
+              </span>
+              <h1 className="text-2xl font-semibold text-gray-900 mt-0.5">{p.projectTitle}</h1>
               <p className="text-sm text-gray-400 mt-1">
-                {p.type === 'pack' ? t('dashboard.pack') + ' ' + p.pack : t('dashboard.customProject')}
-                {p.deadline ? ' · ' + t('dashboard.deadline') + ' : ' + p.deadline : ''}
+                Créé le {new Date(p.createdAt).toLocaleDateString('fr-FR')}
               </p>
             </div>
-            <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${statusConfig[p.status]?.class}`}>
-              <StatusIcon className="w-3 h-3" />
-              {t(statusConfig[p.status]?.label)}
+            <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border ${statusStyle(p.status)}`}>
+              <Icon className="w-3.5 h-3.5" />
+              {cfg?.label || p.status}
             </span>
           </div>
 
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-gray-700">{t('dashboard.progress')}</span>
-              <span className="text-sm font-bold text-gray-600">{p.progress}%</span>
+          {p.urgency && (
+            <div className="flex items-center gap-1.5 text-sm text-gray-500 bg-gray-50 px-3 py-1.5 rounded-lg w-fit">
+              Urgence: <span className="capitalize font-medium">{p.urgency}</span>
             </div>
-            <div className="h-3 bg-gray-100 rounded-full overflow-hidden">
-              <div
-                className={`h-full rounded-full transition-all duration-1000 ease-out ${
-                  p.status === 'completed' ? 'bg-emerald-500' : 'bg-gradient-to-r from-blue-600 to-cyan-500'
-                }`}
-                style={{ width: `${p.progress}%` }}
-              />
-            </div>
-            <div className="flex justify-between text-xs text-gray-400 mt-1.5">
-              {[0, 25, 50, 75, 100].map((v) => (
-                <span key={v}>{v}%</span>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {steps.map((step, i) => {
-              const isDone = i < stepProgress.done
-              const isCurrent = i === stepProgress.current
-              return (
-                <div key={step.key} className={`text-center p-4 rounded-xl border transition ${
-                  isDone ? 'bg-emerald-50 border-emerald-200' : isCurrent ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-100'
-                }`}>
-                  <div className={`w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2 transition ${
-                    isDone ? 'bg-emerald-500' : isCurrent ? 'bg-blue-500' : 'bg-gray-300'
-                  }`}>
-                    {isDone ? (
-                      <CheckCircle className="w-5 h-5 text-white" />
-                    ) : isCurrent ? (
-                      <Clock className="w-4 h-4 text-white" />
-                    ) : (
-                      <Layers className="w-4 h-4 text-white" />
-                    )}
-                  </div>
-                  <p className={`text-sm font-medium ${
-                    isDone ? 'text-emerald-700' : isCurrent ? 'text-blue-700' : 'text-gray-400'
-                  }`}>{t(step.label)}</p>
-                  <p className={`text-xs mt-0.5 ${
-                    isDone ? 'text-emerald-500' : isCurrent ? 'text-blue-400' : 'text-gray-300'
-                  }`}>
-                    {isDone ? t('dashboard.stepDone') : isCurrent ? t('dashboard.statusInProgress') : t('dashboard.stepUpcoming')}
-                  </p>
-                </div>
-              )
-            })}
-          </div>
+          )}
 
           {p.description && (
             <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">{t('dashboard.detailDescription')}</h3>
-              <p className="text-sm text-gray-500">{p.description}</p>
+              <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Description</h3>
+              <p className="text-sm text-gray-700">{p.description}</p>
             </div>
           )}
         </div>
 
-        {p.deliverables && p.deliverables.length > 0 && (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100">
-            <div className="px-6 py-4 border-b border-gray-100">
-              <h2 className="text-sm font-semibold text-gray-900">{t('dashboard.detailDeliverables')}</h2>
+        {p.formData && Object.keys(p.formData).length > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h2 className="text-sm font-semibold text-gray-900 mb-4">Cahier des charges</h2>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {Object.entries(p.formData).map(([key, value]) => {
+                if (!value || (Array.isArray(value) && value.length === 0)) return null
+                return (
+                  <div key={key} className="bg-gray-50 rounded-xl p-4">
+                    <span className="text-xs text-gray-400 uppercase tracking-wider font-medium">{key}</span>
+                    <p className="text-sm font-medium text-gray-900 mt-1">
+                      {Array.isArray(value) ? value.join(', ') : value}
+                    </p>
+                  </div>
+                )
+              })}
             </div>
-            <div className="divide-y divide-gray-50">
-              {p.deliverables.map((d, i) => (
-                <div key={i} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50/50 transition">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                      d.type === 'image' ? 'bg-blue-50' : d.type === 'link' ? 'bg-cyan-50' : 'bg-gray-50'
+          </div>
+        )}
+
+        {p.comments && p.comments.length > 0 && (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <h2 className="text-sm font-semibold text-gray-900 mb-4">Commentaires ({p.comments.length})</h2>
+            <div className="space-y-3">
+              {p.comments.map((c) => (
+                <div key={c._id} className={`flex gap-3 ${c.isAdmin ? 'flex-row-reverse' : ''}`}>
+                  <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                    c.isAdmin ? 'bg-gradient-to-br from-blue-600 to-cyan-500 text-white' : 'bg-gray-200 text-gray-600'
+                  }`}>
+                    {c.author?.charAt(0).toUpperCase() || '?'}
+                  </div>
+                  <div className={`flex-1 max-w-[80%] ${c.isAdmin ? 'text-right' : ''}`}>
+                    <div className={`inline-block text-left rounded-xl px-4 py-2.5 ${
+                      c.isAdmin ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-800'
                     }`}>
-                      {d.type === 'image' ? <Image className="w-4 h-4 text-blue-600" /> :
-                       d.type === 'link' ? <ExternalLink className="w-4 h-4 text-cyan-600" /> :
-                       <FileText className="w-4 h-4 text-gray-600" />}
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-gray-900">{d.name}</p>
-                      <p className="text-xs text-gray-400">{d.date}{d.size ? ` · ${d.size}` : ''}</p>
+                      <p className="text-xs font-semibold mb-0.5 opacity-80">{c.author}</p>
+                      <p className="text-sm">{c.text}</p>
                     </div>
                   </div>
-                  <button onClick={() => handleDownload(d._id, d.name)} className="text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition flex items-center gap-1.5">
-                      <FileDown className="w-3.5 h-3.5" />
-                      {t('dashboard.download')}
-                    </button>
-                  </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </div>
-          )}
-        </div>
-      )
-    }
-
-  const renderDeliverables = () => (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold text-gray-900">{t('dashboard.deliverablesTitle')}</h1>
-        <p className="text-sm text-gray-500 mt-1">{t('dashboard.deliverablesSub')}</p>
+          </div>
+        )}
       </div>
-
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-        </div>
-      ) : allDeliverables.length === 0 ? (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-          <Download className="w-12 h-12 text-gray-200 mx-auto mb-4" />
-          <p className="text-gray-500 text-sm">{t('dashboard.deliverablesEmpty')}</p>
-          <p className="text-gray-400 text-xs mt-1">{t('dashboard.deliverablesEmptySub')}</p>
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {projects.filter((p) => (p.deliverables || []).length > 0).map((p) => (
-            <div key={p.id} className="bg-white rounded-xl shadow-sm border border-gray-100">
-              <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-gray-900">{p.name}</h2>
-                <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${statusConfig[p.status]?.class}`}>
-                  {t(statusConfig[p.status]?.label)}
-                </span>
-              </div>
-              <div className="divide-y divide-gray-50">
-                {p.deliverables.map((d, i) => (
-                  <div key={i} className="px-6 py-4 flex items-center justify-between hover:bg-gray-50/50 transition">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
-                        d.type === 'image' ? 'bg-blue-50' : d.type === 'link' ? 'bg-cyan-50' : 'bg-gray-50'
-                      }`}>
-                        {d.type === 'image' ? <Image className="w-4 h-4 text-blue-600" /> :
-                         d.type === 'link' ? <ExternalLink className="w-4 h-4 text-cyan-600" /> :
-                         <FileText className="w-4 h-4 text-gray-600" />}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-900">{d.name}</p>
-                        <p className="text-xs text-gray-400">{d.date}{d.size ? ` · ${d.size}` : ''}</p>
-                      </div>
-                    </div>
-                    <button onClick={() => handleDownload(d._id, d.name)} className="text-xs font-medium text-blue-600 hover:text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg hover:bg-blue-100 transition flex items-center gap-1.5">
-                      <FileDown className="w-3.5 h-3.5" />
-                      {t('dashboard.download')}
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
+    )
+  }
 
   return (
     <div className="min-h-screen bg-[#f5f5f7] flex">
@@ -507,7 +387,7 @@ export default function Dashboard() {
                 }`}
               >
                 <Icon className={`w-4 h-4 ${activeTab === item.id && !selectedProject ? 'text-white' : 'text-gray-400'}`} />
-                {t(item.label)}
+                {item.label}
               </button>
             )
           })}
@@ -518,7 +398,7 @@ export default function Dashboard() {
             className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition"
           >
             <LogOut className="w-4 h-4" />
-            {t('dashboard.logout')}
+            Déconnexion
           </button>
         </div>
       </aside>
@@ -530,7 +410,6 @@ export default function Dashboard() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-2 sm:gap-3 ml-auto">
-              <LanguageSelector light />
               <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500 shrink-0">
                 <User className="w-4 h-4 text-gray-400" />
                 {user?.name || 'Client'}

@@ -162,7 +162,7 @@ export default function Services() {
         label={t('nav.services')}
         title={t('services.hero.title')}
         description={t('services.hero.description')}
-        primaryCta={{ text: t('services.hero.cta'), href: 'https://wa.me/222615040793', external: true }}
+        primaryCta={{ text: t('services.hero.cta'), href: 'https://wa.me/212615040793', external: true }}
       />
 
       <section ref={categoriesRef} className="py-16 sm:py-24 lg:py-32">
@@ -251,7 +251,7 @@ export default function Services() {
                       ))}
                     </ul>
                     <a
-                      href={`https://wa.me/222615040793?text=Bonjour,%20je%20suis%20int%C3%A9ress%C3%A9%20par%20le%20Pack%20${encodeURIComponent(pack.name)}`}
+                      href={`https://wa.me/212615040793?text=Bonjour,%20je%20suis%20int%C3%A9ress%C3%A9%20par%20le%20Pack%20${encodeURIComponent(pack.name)}`}
                       target="_blank"
                       rel="noreferrer"
                       className="w-full inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-semibold transition-all active:scale-[0.98] bg-gradient-to-r from-blue-600 to-cyan-500 text-white hover:shadow-lg hover:shadow-blue-500/25"
@@ -277,7 +277,7 @@ export default function Services() {
             </p>
             <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <a
-                href="https://wa.me/222615040793"
+                href="https://wa.me/212615040793"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center justify-center gap-2 bg-white text-blue-600 px-6 sm:px-7 py-3 sm:py-3.5 rounded-full text-sm font-semibold hover:bg-gray-100 transition-all active:scale-[0.98]"
@@ -325,8 +325,9 @@ export default function Services() {
               <h3 className="text-xs sm:text-sm font-semibold text-white mb-3 sm:mb-4">{t('footer.contactTitle')}</h3>
               <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
                 <li><a href="mailto:digitalproxima317@gmail.com" className="hover:text-white transition">{t('nav.contact')}</a></li>
-                <li><a href="https://wa.me/222615040793" target="_blank" rel="noreferrer" className="hover:text-white transition">WhatsApp</a></li>
+                <li><a href="https://wa.me/212615040793" target="_blank" rel="noreferrer" className="hover:text-white transition">WhatsApp</a></li>
                 <li><a href="https://www.instagram.com/digitalproxima317" target="_blank" rel="noreferrer" className="hover:text-white transition">Instagram</a></li>
+                <li><a href="https://www.facebook.com/share/1B8AiTaYSD/" target="_blank" rel="noreferrer" className="hover:text-white transition">Facebook</a></li>
                 <li><a href="https://www.tiktok.com/@proxima..digital" target="_blank" rel="noreferrer" className="hover:text-white transition">TikTok</a></li>
                 <li><a href="https://www.linkedin.com/in/proxima-digital-7a1638414" target="_blank" rel="noreferrer" className="hover:text-white transition">LinkedIn</a></li>
               </ul>

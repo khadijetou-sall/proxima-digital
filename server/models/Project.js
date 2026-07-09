@@ -1,18 +1,11 @@
 const mongoose = require('mongoose');
 
-const deliverableSchema = new mongoose.Schema({
-  name: { type: String, required: true },
-  type: { type: String, enum: ['image', 'file', 'link'], required: true },
-  filePath: { type: String, default: '' },
-  url: { type: String, default: '' },
-  size: { type: String, default: '' },
-  date: { type: String, default: '' },
+const commentSchema = new mongoose.Schema({
+  author: { type: String, required: true },
+  text: { type: String, required: true },
+  isAdmin: { type: Boolean, default: false },
+  createdAt: { type: Date, default: Date.now },
 }, { _id: true });
-
-const stepSchema = new mongoose.Schema({
-  label: { type: String, required: true },
-  done: { type: Boolean, default: false },
-}, { _id: false });
 
 const projectSchema = new mongoose.Schema({
   clientId: {
@@ -20,69 +13,57 @@ const projectSchema = new mongoose.Schema({
     ref: 'User',
     required: true,
   },
-  name: {
+  projectTitle: {
     type: String,
-    required: [true, 'Le nom du projet est requis'],
+    required: [true, 'Le titre du projet est requis'],
     trim: true,
   },
-  type: {
+  projectType: {
     type: String,
-    enum: ['pack', 'custom'],
-    default: 'custom',
-  },
-  pack: {
-    type: String,
-    enum: ['Starter', 'Business', 'Premium', null],
-    default: null,
-  },
-  customDescription: {
-    type: String,
-    default: '',
+    required: [true, 'Le type de projet est requis'],
+    enum: [
+      'site-vitrine', 'ecommerce', 'web-app', 'mobile-app', 'saas',
+      'marketplace', 'crm', 'erp',
+      'education', 'ecole-coranique', 'hopital', 'clinique',
+      'restaurant', 'travel-agency', 'hotel', 'immobilier',
+      'reservation', 'logistique', 'gestion-interne', 'custom',
+    ],
   },
   description: {
     type: String,
     default: '',
   },
+  urgency: {
+    type: String,
+    enum: ['urgent', 'normal', 'flexible'],
+    default: 'normal',
+  },
   status: {
     type: String,
-    enum: ['pending', 'in-progress', 'completed'],
+    enum: ['pending', 'analysis', 'quotation', 'in_progress', 'testing', 'delivered', 'completed'],
     default: 'pending',
   },
-  progress: {
-    type: Number,
-    min: 0,
-    max: 100,
-    default: 0,
+  formData: {
+    type: mongoose.Schema.Types.Mixed,
+    default: {},
   },
-  startDate: {
-    type: String,
-    default: '',
-  },
-  deadline: {
-    type: String,
-    default: '',
-  },
-  steps: {
-    type: [stepSchema],
-    default: [
-      { label: 'Brief & Analyse', done: false },
-      { label: 'Design', done: false },
-      { label: 'Développement', done: false },
-      { label: 'Finalisation', done: false },
-    ],
-  },
-  deliverables: {
-    type: [deliverableSchema],
+  comments: {
+    type: [commentSchema],
     default: [],
-  },
-  notes: {
-    type: String,
-    default: '',
   },
   createdAt: {
     type: Date,
     default: Date.now,
   },
+  updatedAt: {
+    type: Date,
+    default: Date.now,
+  },
+});
+
+projectSchema.pre('save', function (next) {
+  this.updatedAt = new Date();
+  next();
 });
 
 module.exports = mongoose.model('Project', projectSchema);

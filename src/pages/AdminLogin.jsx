@@ -40,7 +40,7 @@ export default function AdminLogin() {
 
       <main className="mx-auto max-w-md px-6 py-16 sm:py-24">
         <div className="text-center mb-10">
-          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center mb-6 shadow-lg shadow-purple-500/20">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center mb-6 shadow-lg shadow-blue-500/20">
             <Shield className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-3xl font-semibold text-white tracking-tight">{t('auth.admin')}</h1>
@@ -58,7 +58,7 @@ export default function AdminLogin() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-700 bg-gray-800/50 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-700 bg-gray-800/50 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                   placeholder="admin@proxima.digital"
                 />
               </div>
@@ -73,7 +73,7 @@ export default function AdminLogin() {
                   required
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-700 bg-gray-800/50 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-gray-700 bg-gray-800/50 text-white text-sm placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
                   placeholder={t('auth.passwordPlaceholder')}
                 />
                 <button
@@ -92,7 +92,7 @@ export default function AdminLogin() {
 
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-purple-600 to-pink-500 text-white py-2.5 rounded-xl font-medium text-sm hover:shadow-lg hover:shadow-purple-500/25 transition-all active:scale-[0.98]"
+              className="w-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white py-2.5 rounded-xl font-medium text-sm hover:shadow-lg hover:shadow-blue-500/25 transition-all active:scale-[0.98]"
             >
               {t('auth.accessAdmin')}
             </button>
