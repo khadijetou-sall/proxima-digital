@@ -3,17 +3,19 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
+const DEV_MODE = true;
+
 function ClientRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>
-  if (!user) return <Navigate to="/login" replace />
+  if (!DEV_MODE && !user) return <Navigate to="/login" replace />
   return children
 }
 
 function AdminRoute({ children }) {
   const { user, loading } = useAuth()
   if (loading) return <div className="min-h-screen flex items-center justify-center"><div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" /></div>
-  if (!user?.isAdmin && user?.role !== 'admin') return <Navigate to="/admin/login" replace />
+  if (!DEV_MODE && !user?.isAdmin && user?.role !== 'admin') return <Navigate to="/admin/login" replace />
   return children
 }
 import './index.css'
