@@ -119,8 +119,8 @@ const expertiseItems = [
 ]
 
 const stats = [
-  { value: 50, suffix: '+', label: 'home.stats.projects', icon: Zap },
-  { value: 30, suffix: '+', label: 'home.stats.clients', icon: Users },
+  { value: 3, suffix: '', label: 'home.stats.projects', icon: Zap },
+  { value: 2, suffix: '', label: 'home.stats.clients', icon: Users },
   { value: 98, suffix: '%', label: 'home.stats.recommendation', icon: Shield },
   { value: 24, suffix: '/7', label: 'home.stats.support', icon: MessageSquare },
 ]
