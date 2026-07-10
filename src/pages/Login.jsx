@@ -19,7 +19,11 @@ export default function Login() {
       await login(form.email, form.password)
       navigate('/dashboard')
     } catch (err) {
-      setError(err.response?.data?.message || t('auth.loginError'))
+      if (!err.response) {
+        setError('Authentification non configurée pour le moment')
+      } else {
+        setError(err.response?.data?.message || t('auth.loginError'))
+      }
     }
   }
 

@@ -19,7 +19,11 @@ export default function AdminLogin() {
       await adminLogin(form.email, form.password)
       navigate('/admin')
     } catch (err) {
-      setError(err.response?.data?.message || 'Identifiants administrateur incorrects')
+      if (!err.response) {
+        setError('Authentification non configurée pour le moment')
+      } else {
+        setError(err.response?.data?.message || 'Identifiants administrateur incorrects')
+      }
     }
   }
 

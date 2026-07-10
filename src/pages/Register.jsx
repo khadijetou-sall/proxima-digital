@@ -19,7 +19,11 @@ export default function Register() {
       await register(form.name, form.email, form.password)
       navigate('/')
     } catch (err) {
-      setError(err.response?.data?.message || t('register.error'))
+      if (!err.response) {
+        setError('Authentification non configurée pour le moment')
+      } else {
+        setError(err.response?.data?.message || t('register.error'))
+      }
     }
   }
 

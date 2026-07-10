@@ -10,7 +10,7 @@ export function AuthProvider({ children }) {
     if (!token) { setLoading(false); return; }
     authAPI.getMe()
       .then((res) => setUser(res.data.user))
-      .catch(() => localStorage.removeItem('token'))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
   const login = useCallback(async (email, password) => {
