@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 
-const DEV_MODE = true;
+const DEV_MODE = import.meta.env.DEV;
 
 function ClientRoute({ children }) {
   const { user, loading } = useAuth()

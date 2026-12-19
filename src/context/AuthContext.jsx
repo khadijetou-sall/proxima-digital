@@ -3,7 +3,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 import { authAPI, adminAPI } from '../api/axios';
 
 // ─── MODE DEV : passe à false quand le backend est prêt ───
-const DEV_MODE = true;
+const DEV_MODE = import.meta.env.DEV;
 const DEV_USER = { id: 'dev', name: 'Développeur', email: 'dev@proxima.local', role: 'client', isAdmin: false };
 // ──────────────────────────────────────────────────────────────
 

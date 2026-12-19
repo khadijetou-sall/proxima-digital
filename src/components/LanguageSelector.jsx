@@ -2,16 +2,16 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const languages = [
-  { code: 'fr', label: 'Français', flag: '🇫🇷' },
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'ar', label: 'العربية', flag: '🇸🇦' },
+  { code: 'fr', label: 'Français', flag: 'FR' },
+  { code: 'en', label: 'English', flag: 'EN' },
+  { code: 'ar', label: 'العربية', flag: 'ع' },
 ]
 
 export default function LanguageSelector({ light } = {}) {
   const { i18n } = useTranslation()
   const [open, setOpen] = useState(false)
 
-  const current = languages.find((l) => l.code === i18n.language) || languages[0]
+  const current = languages.find((l) => l.code === i18n.resolvedLanguage) || languages[0]
 
   const change = (code) => {
     i18n.changeLanguage(code)
@@ -29,7 +29,7 @@ export default function LanguageSelector({ light } = {}) {
         }`}
         aria-label="Select language"
       >
-        <span className="text-base sm:text-lg leading-none">{current.flag}</span>
+        <span className="text-xs sm:text-sm font-semibold leading-none">{current.flag}</span>
         <span className="hidden sm:inline">{current.label}</span>
       </button>
 
@@ -39,9 +39,9 @@ export default function LanguageSelector({ light } = {}) {
             <button
               key={l.code}
               onClick={() => change(l.code)}
-              className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition flex items-center gap-2 ${i18n.language === l.code ? 'bg-gray-50 font-medium' : ''}`}
+              className={`w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 transition flex items-center gap-2 ${i18n.resolvedLanguage === l.code ? 'bg-gray-50 font-medium' : ''}`}
             >
-              <span>{l.flag}</span>
+              <span className="w-6 text-xs font-semibold">{l.flag}</span>
               <span>{l.label}</span>
             </button>
           ))}

@@ -75,6 +75,24 @@
           "tag": "Croissance",
           "desc": "Des stratégies data-driven pour amplifier votre reach et vos conversions."
         }
+      ],
+      "poles": [
+        {
+          "title": "Identité visuelle & branding",
+          "desc": "Logo, charte graphique et univers de marque cohérent."
+        },
+        {
+          "title": "Sites web & applications",
+          "desc": "Des sites modernes, rapides et pensés pour convertir."
+        },
+        {
+          "title": "Community management",
+          "desc": "Une présence régulière et une communauté engagée."
+        },
+        {
+          "title": "Marketing digital & publicité",
+          "desc": "Des campagnes ciblées pour gagner en visibilité et en clients."
+        }
       ]
     },
     "servicesTitle": "Services",
@@ -82,15 +100,30 @@
     "services": {
       "identity": {
         "title": "Identité Visuelle",
-        "items": ["Logo & Branding", "Charte graphique", "Affiches & visuels", "Branding digital"]
+        "items": [
+          "Logo & Branding",
+          "Charte graphique",
+          "Affiches & visuels",
+          "Branding digital"
+        ]
       },
       "community": {
         "title": "Community Management",
-        "items": ["Stratégie de contenu", "Posts & stories", "Gestion des comptes", "Analyse d'engagement"]
+        "items": [
+          "Stratégie de contenu",
+          "Posts & stories",
+          "Gestion des comptes",
+          "Analyse d'engagement"
+        ]
       },
       "dev": {
         "title": "Développement web & applications",
-        "items": ["Sites vitrines", "Sites e-commerce", "Applications web", "SEO & performance"]
+        "items": [
+          "Sites vitrines",
+          "Sites e-commerce",
+          "Applications web",
+          "SEO & performance"
+        ]
       }
     },
     "learnMore": "En savoir plus",
@@ -99,13 +132,31 @@
       "title": "Notre processus en 4 étapes",
       "lead": "Une approche structurée pour garantir des résultats à la hauteur de vos ambitions.",
       "steps": {
-        "01": { "title": "Analyse", "desc": "Compréhension de vos besoins et objectifs" },
-        "02": { "title": "Stratégie", "desc": "Proposition d'une solution sur mesure" },
-        "03": { "title": "Création", "desc": "Développement et design de votre projet" },
-        "04": { "title": "Lancement", "desc": "Mise en ligne et suivi personnalisé" }
+        "01": {
+          "title": "Analyse",
+          "desc": "Compréhension de vos besoins et objectifs"
+        },
+        "02": {
+          "title": "Stratégie",
+          "desc": "Proposition d'une solution sur mesure"
+        },
+        "03": {
+          "title": "Création",
+          "desc": "Développement et design de votre projet"
+        },
+        "04": {
+          "title": "Lancement",
+          "desc": "Mise en ligne et suivi personnalisé"
+        }
       }
     },
-    "stats": {"projects": "Projets réalisés", "clients": "Clients satisfaits", "recommendation": "Recommandation", "support": "Support client"}
+    "stats": {
+      "projects": "Projets réalisés",
+      "clients": "Clients satisfaits",
+      "recommendation": "Recommandation",
+      "support": "Support client",
+      "response": "Délai de réponse"
+    }
   },
   "portfolio": {
     "title": "Nos réalisations",
@@ -238,9 +289,18 @@
     "values": {
       "label": "Valeurs",
       "heading": "Ce qui nous guide",
-      "modernity": { "title": "Modernité", "text": "Des créations modernes, épurées et adaptées aux tendances actuelles." },
-      "trust": { "title": "Amana (Responsabilité / Confiance)", "text": "Un engagement sincère envers chaque client, basé sur la transparence et le respect." },
-      "innovation": { "title": "Innovation", "text": "Des idées originales et des solutions sur mesure pour vous démarquer." }
+      "modernity": {
+        "title": "Modernité",
+        "text": "Des créations modernes, épurées et adaptées aux tendances actuelles."
+      },
+      "trust": {
+        "title": "Amana (Responsabilité / Confiance)",
+        "text": "Un engagement sincère envers chaque client, basé sur la transparence et le respect."
+      },
+      "innovation": {
+        "title": "Innovation",
+        "text": "Des idées originales et des solutions sur mesure pour vous démarquer."
+      }
     },
     "quote": {
       "text": "\"Les grandes marques ne négligent jamais leur image digitale, car c'est une amana.\"",

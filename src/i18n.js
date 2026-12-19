@@ -15,6 +15,9 @@ i18n
       ar: { translation: ar },
     },
     fallbackLng: 'fr',
+    supportedLngs: ['fr', 'en', 'ar'],
+    nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     detection: {
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
@@ -24,9 +27,12 @@ i18n
     },
   })
 
-i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng
-  document.documentElement.dir = lng === 'ar' ? 'rtl' : 'ltr'
-})
+const applyDir = (lng) => {
+  const code = (lng || 'fr').split('-')[0]
+  document.documentElement.lang = code
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr'
+}
+applyDir(i18n.resolvedLanguage)
+i18n.on('languageChanged', applyDir)
 
 export default i18n

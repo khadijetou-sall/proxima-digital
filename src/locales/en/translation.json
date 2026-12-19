@@ -75,6 +75,24 @@
           "tag": "Growth",
           "desc": "Data-driven strategies to amplify your reach and conversions."
         }
+      ],
+      "poles": [
+        {
+          "title": "Visual identity & branding",
+          "desc": "Logo, brand guidelines and a consistent brand universe."
+        },
+        {
+          "title": "Websites & apps",
+          "desc": "Modern, fast websites built to convert."
+        },
+        {
+          "title": "Community management",
+          "desc": "A consistent presence and an engaged community."
+        },
+        {
+          "title": "Digital marketing & ads",
+          "desc": "Targeted campaigns to grow your visibility and clients."
+        }
       ]
     },
     "servicesTitle": "Services",
@@ -82,15 +100,30 @@
     "services": {
       "identity": {
         "title": "Visual Identity",
-        "items": ["Logo & Branding", "Style guide", "Posters & visuals", "Digital branding"]
+        "items": [
+          "Logo & Branding",
+          "Style guide",
+          "Posters & visuals",
+          "Digital branding"
+        ]
       },
       "community": {
         "title": "Community Management",
-        "items": ["Content strategy", "Posts & stories", "Account management", "Engagement analysis"]
+        "items": [
+          "Content strategy",
+          "Posts & stories",
+          "Account management",
+          "Engagement analysis"
+        ]
       },
       "dev": {
         "title": "Web & App Development",
-        "items": ["Showcase sites", "E-commerce", "Web apps", "SEO & performance"]
+        "items": [
+          "Showcase sites",
+          "E-commerce",
+          "Web apps",
+          "SEO & performance"
+        ]
       }
     },
     "learnMore": "Learn more",
@@ -99,13 +132,31 @@
       "title": "Our 4-step process",
       "lead": "A structured approach to ensure results that meet your ambitions.",
       "steps": {
-        "01": { "title": "Analysis", "desc": "Understanding your needs and goals" },
-        "02": { "title": "Strategy", "desc": "Proposing a tailored solution" },
-        "03": { "title": "Creation", "desc": "Design and development of your project" },
-        "04": { "title": "Launch", "desc": "Deployment and personalized follow-up" }
+        "01": {
+          "title": "Analysis",
+          "desc": "Understanding your needs and goals"
+        },
+        "02": {
+          "title": "Strategy",
+          "desc": "Proposing a tailored solution"
+        },
+        "03": {
+          "title": "Creation",
+          "desc": "Design and development of your project"
+        },
+        "04": {
+          "title": "Launch",
+          "desc": "Deployment and personalized follow-up"
+        }
       }
     },
-    "stats": {"projects": "Projects completed", "clients": "Satisfied clients", "recommendation": "Recommendation", "support": "Customer support"}
+    "stats": {
+      "projects": "Projects completed",
+      "clients": "Satisfied clients",
+      "recommendation": "Recommendation",
+      "support": "Customer support",
+      "response": "Response time"
+    }
   },
   "portfolio": {
     "title": "Our work",
@@ -238,9 +289,18 @@
     "values": {
       "label": "Values",
       "heading": "What guides us",
-      "modernity": { "title": "Modernity", "text": "Modern, clean creations adapted to current trends." },
-      "trust": { "title": "Amana (Responsibility / Trust)", "text": "A sincere commitment to each client, based on transparency and respect." },
-      "innovation": { "title": "Innovation", "text": "Original ideas and tailored solutions to help you stand out." }
+      "modernity": {
+        "title": "Modernity",
+        "text": "Modern, clean creations adapted to current trends."
+      },
+      "trust": {
+        "title": "Amana (Responsibility / Trust)",
+        "text": "A sincere commitment to each client, based on transparency and respect."
+      },
+      "innovation": {
+        "title": "Innovation",
+        "text": "Original ideas and tailored solutions to help you stand out."
+      }
     },
     "quote": {
       "text": "“Top brands never neglect their digital image, because it is an amana.”",

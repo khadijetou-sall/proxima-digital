@@ -74,7 +74,7 @@ export default function Header() {
 
             {user ? (
               <div className="flex items-center gap-0.5">
-                {user.isAdmin || user.role ? (
+                {user.isAdmin || user.role === 'admin' ? (
                   <Link
                     to="/admin"
                     className={`inline-flex items-center gap-1 px-2 sm:px-3 py-2 sm:py-2 rounded-full text-xs sm:text-xs lg:text-sm font-medium transition-all ${

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowRight, Zap, Users, Shield, MessageSquare } from 'lucide-react'
+import { ArrowRight, Zap, Users, MessageSquare } from 'lucide-react'
 import Header from '../components/Header'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -108,21 +108,16 @@ const visualSvgs = {
 }
 
 const expertiseItems = [
-  { key: 'logos', title: 'Logo', desc: 'expertise.items.0.desc', gradient: 'from-blue-600 to-cyan-500', svg: 'logos', image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=600&h=400&fit=crop' },
-  { key: 'chartes', title: 'Charte graphique', desc: 'expertise.items.1.desc', gradient: 'from-indigo-500 to-blue-600', svg: 'chartes', image: '/Gemini_Generated_Image_xj119jxj119jxj11.png' },
-  { key: 'social', title: 'Community Management', desc: 'expertise.items.2.desc', gradient: 'from-cyan-500 to-blue-500', svg: 'social', image: 'https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=600&h=400&fit=crop' },
-  { key: 'community', title: 'Site web', desc: 'expertise.items.3.desc', gradient: 'from-blue-500 to-indigo-700', svg: 'community', image: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop' },
-  { key: 'websites', title: 'Création de sites web', desc: 'expertise.items.4.desc', gradient: 'from-blue-400 to-cyan-400', svg: 'websites', image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=400&fit=crop' },
-  { key: 'branding', title: 'Branding', desc: 'expertise.items.5.desc', gradient: 'from-indigo-600 to-blue-700', svg: 'branding', image: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=600&h=400&fit=crop' },
-  { key: 'identity', title: 'Identité visuelle', desc: 'expertise.items.6.desc', gradient: 'from-cyan-400 to-blue-600', svg: 'identity', image: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=400&fit=crop' },
-  { key: 'marketing', title: 'Marketing digital', desc: 'expertise.items.7.desc', gradient: 'from-blue-600 to-indigo-600', svg: 'marketing', image: 'https://images.unsplash.com/photo-1557838923-2985c318be48?w=600&h=400&fit=crop' },
+  { key: 'identity', title: 'home.expertise.poles.0.title', desc: 'home.expertise.poles.0.desc', gradient: 'from-blue-600 to-cyan-500', svg: 'identity', image: 'https://images.unsplash.com/photo-1626785774573-4b799315345d?w=600&h=400&fit=crop' },
+  { key: 'websites', title: 'home.expertise.poles.1.title', desc: 'home.expertise.poles.1.desc', gradient: 'from-blue-400 to-cyan-400', svg: 'websites', image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=400&fit=crop' },
+  { key: 'social', title: 'home.expertise.poles.2.title', desc: 'home.expertise.poles.2.desc', gradient: 'from-cyan-500 to-blue-500', svg: 'social', image: 'https://images.unsplash.com/photo-1611926653458-09294b3142bf?w=600&h=400&fit=crop' },
+  { key: 'marketing', title: 'home.expertise.poles.3.title', desc: 'home.expertise.poles.3.desc', gradient: 'from-blue-600 to-indigo-600', svg: 'marketing', image: 'https://images.unsplash.com/photo-1557838923-2985c318be48?w=600&h=400&fit=crop' },
 ]
 
 const stats = [
   { value: 3, suffix: '', label: 'home.stats.projects', icon: Zap },
   { value: 2, suffix: '', label: 'home.stats.clients', icon: Users },
-  { value: 98, suffix: '%', label: 'home.stats.recommendation', icon: Shield },
-  { value: 24, suffix: '/7', label: 'home.stats.support', icon: MessageSquare },
+  { value: 24, suffix: 'h', label: 'home.stats.response', icon: MessageSquare },
 ]
 
 const processSteps = [
@@ -162,7 +157,7 @@ function ExpertiseCard({ item, index, t }) {
             <div className={`absolute inset-0 bg-gradient-to-br ${item.gradient}`} />
             <img
               src={item.image}
-              alt={item.title}
+              alt={t(item.title)}
               className="relative w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
@@ -424,7 +419,7 @@ export default function Home() {
       {/* STATS */}
       <section ref={statsRef} className="py-20 bg-white border-y border-gray-100">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-12">
+          <div className="grid grid-cols-3 gap-4 md:gap-12">
             {stats.map((stat) => {
               const Icon = stat.icon
               return (
@@ -432,7 +427,7 @@ export default function Home() {
                   <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center mx-auto mb-5 shadow-sm">
                     <Icon className="w-6 h-6 text-blue-600" />
                   </div>
-                  <p className="text-4xl sm:text-5xl font-bold text-gray-900 tracking-tight">
+                  <p className="text-3xl sm:text-5xl font-bold text-gray-900 tracking-tight">
                     <AnimatedCounter end={stat.value} suffix={stat.suffix} isVisible={countersVisible} />
                   </p>
                   <p className="mt-2 text-sm text-gray-500 font-medium">{t(stat.label)}</p>
