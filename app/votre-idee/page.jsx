@@ -1,0 +1,17 @@
+import { BadgeCheck, Banknote, Compass, FileText, Handshake, Lightbulb, MessageCircle, PenTool, Rocket, Search, Share2, Smartphone, Tag, TrendingUp } from 'lucide-react';
+import { Entete, Pied } from '@/composants/Cadre';
+import { contenu } from '@/lib/contenu';
+export const metadata = { title: 'Votre idée, de l’idée à la réalité', description: 'Vous avez une idée de projet ? Proxima Digital vous aide à la clarifier, la construire et la lancer.' };
+export const revalidate = 3600;
+const ETAPES = [[MessageCircle, 'On vous écoute', 'Un échange simple, sur WhatsApp ou au téléphone. Vous racontez, on pose les bonnes questions.'], [Search, 'On vérifie l’idée', 'Qui sont vos clients, qui fait déjà la même chose, et ce qui vous rend différent.'], [Compass, 'On trace le plan', 'L’offre, les prix, les étapes et le budget, écrits noir sur blanc.'], [PenTool, 'On crée votre marque', 'Un nom, un logo et des couleurs qui vous ressemblent.'], [Smartphone, 'On construit', 'Votre site ou votre application, avec ce qu’il faut pour commencer.'], [Rocket, 'On lance avec vous', 'Vos réseaux, vos premières publications et vos premiers clients.']];
+const AIDE = [[Lightbulb, 'Clarifier l’idée', 'Passer d’une intuition à une offre claire.'], [Tag, 'Trouver un nom', 'Et vérifier qu’il est libre.'], [Banknote, 'Fixer les prix', 'Combien demander, et pourquoi.'], [BadgeCheck, 'Créer l’image', 'Logo, charte et supports.'], [Share2, 'Se faire connaître', 'Réseaux sociaux et publicité.'], [TrendingUp, 'Préparer un dossier', 'Pour présenter le projet à un investisseur.']];
+export default async function Page() {
+  const { site: S } = await contenu();
+  return (<>
+    <section className="dk couv"><img src="/img/idee.jpg" alt="" /><i /><Entete actif="/votre-idee" /><div className="dedans"><h1>De l’idée à la réalité</h1><p>Vous avez une idée ? Racontez-la-nous. On vous aide sur tout, jusqu’au lancement.</p><div className="rang"><a className="btn b1" href="/devis?s=idee"><Lightbulb size={20} aria-hidden="true" />Raconter mon idée</a><a className="btn b3" href={'https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent('Bonjour, j’ai une idée de projet et j’aimerais en parler.')}><MessageCircle size={20} aria-hidden="true" />En parler sur WhatsApp</a></div></div></section>
+    <section className="bande" style={{ background: '#fff' }}><div className="dedans"><h2>Le chemin, étape par étape</h2><p className="intro">Vous savez toujours où vous en êtes, et ce qui vient après.</p><ol className="etp">{ETAPES.map(([I, a, b]) => <li key={a}><i className="tuile"><I size={27} aria-hidden="true" /></i><div><h3>{a}</h3><p>{b}</p></div></li>)}</ol></div></section>
+    <section className="bande" style={{ background: '#E3ECFD' }}><div className="dedans"><h2>Ce qu’on peut faire pour vous</h2><p className="intro">Prenez tout, ou seulement ce qui vous manque.</p><div className="grille">{AIDE.map(([I, a, b]) => <div key={a}><i className="pastille"><I size={20} aria-hidden="true" /></i><h3>{a}</h3><p>{b}</p></div>)}</div></div></section>
+    <section className="bande"><div className="dedans avec" style={{ flexWrap: 'wrap', gap: 26 }}><i className="tuile"><Handshake size={28} aria-hidden="true" /></i><div style={{ flex: '1 1 340px' }}><h2>Votre idée reste la vôtre</h2><p className="intro">Ce que vous nous racontez reste entre nous. Vous recevez un devis écrit avant de commencer.</p></div><a className="btn b1" href="/devis?s=idee"><FileText size={20} aria-hidden="true" />Commencer</a></div></section>
+    <Pied S={S} />
+  </>);
+}

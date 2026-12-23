@@ -3,9 +3,10 @@ import { useEffect, useState } from 'react';
 import { Logo } from '@/composants/Cadre';
 import { CahierDesCharges, LeDevis } from '@/composants/Fiche';
 import { CATEGORIES_REAL, CONCEPTS, GROUPES, SERVICES, STATUTS, argent, etape, jour, lienWa, numero, total } from '@/lib/base';
-import { garder, garderDevis, garderProjet, mettreStatut, monMotDePasse, nouveauClient, plusAnciennes, sortir, supprimer } from './actions';
+import { Images, Inbox, KeyRound, Mail, MessageCircle, Settings, Tag } from 'lucide-react';
+import { accesClient, garder, garderDevis, garderProjet, lireAbonnes, mettreStatut, monMotDePasse, nouveauClient, plusAnciennes, retirerAbonne, sortir, supprimer } from './actions';
 
-const ONGLETS = [['demandes', 'Demandes'], ['realisations', 'Réalisations'], ['tarifs', 'Tarifs'], ['reglages', 'Réglages']];
+const ONGLETS = [['demandes', 'Demandes', Inbox], ['newsletter', 'Newsletter', Mail], ['realisations', 'Réalisations', Images], ['tarifs', 'Tarifs', Tag], ['reglages', 'Réglages', Settings]];
 const Puce = ({ s }) => <span className="puce" style={{ background: STATUTS[s][1], color: STATUTS[s][2] }}>{STATUTS[s][0]}</span>;
 const plat = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noms = (d) => d.champs.services.map((s) => SERVICES.find((x) => x.id === s.id).nom).join(', ');
@@ -54,6 +55,24 @@ function Projet({ d, change }) {
     <Retour r={r} /><button className="btn b1" style={{ marginTop: 20 }} disabled={att} onClick={() => faire(() => garderProjet(d.id, v), 'Enregistré. Le client le voit déjà sur sa page.', (x) => change(x.d))}>Enregistrer l’avancement</button></div>;
 }
 
+function Acces({ d, tel, change }) { // espace client : identifiant et lien pour choisir son mot de passe
+  const [r, att, faire] = useAction(), [n, setN] = useState(null), o = typeof location === 'undefined' ? '' : location.origin;
+  return <div className="boite"><h2>Espace client</h2>{d.client ? <p className="gris">Identifiant : <strong style={{ color: '#0B1226' }}>{d.client}</strong></p> : <p className="gris">Donnez à ce client un accès pour suivre tous ses projets.</p>}
+    {n ? <a className="btn bv" style={{ marginTop: 16 }} target="_blank" rel="noreferrer" href={lienWa(tel, `Bonjour ${d.champs.nom}, voici votre espace client Proxima Digital.\nVotre identifiant : ${n.id}\nChoisissez votre mot de passe ici (lien valable 7 jours) :\n${o}/client/creer?c=${n.id}&k=${n.k}`)}><MessageCircle size={19} aria-hidden="true" />Envoyer l’accès sur WhatsApp</a>
+      : <button className="btn b2 bord mini" style={{ marginTop: 16 }} disabled={att} onClick={() => faire(() => accesClient(d.id), null, (x) => { setN(x); change(x.d); })}><KeyRound size={18} aria-hidden="true" />{d.client ? 'Nouveau lien de mot de passe' : 'Créer son accès'}</button>}<Retour r={r} /></div>;
+}
+
+function Newsletter() {
+  const [L, setL] = useState(null), [m, setM] = useState({ sujet: '', texte: '' }), [r, att, faire, setR] = useAction(), [copie, setCopie] = useState('');
+  useEffect(() => { faire(lireAbonnes, null, (x) => setL(x.L)); }, []);
+  const fin = m.texte.trim() + '\n\nProxima Digital\nNe plus recevoir ces messages : ' + (typeof location === 'undefined' ? '' : location.origin) + '/newsletter/arret', lots = []; for (let i = 0; i < (L?.length || 0); i += 40) lots.push(L.slice(i, i + 40).map((x) => x.mail));
+  const copier = async (t, q) => { try { await navigator.clipboard.writeText(t); setCopie(q); } catch (_) { setR({ erreur: 'La copie n’a pas marché.' }); } };
+  return <><h1 style={{ margin: 0, letterSpacing: '-.02em' }}>Newsletter</h1><p className="gris" style={{ marginBottom: 18 }}>{L ? (L.length === 0 ? 'Aucun abonné pour le moment.' : L.length === 1 ? '1 abonné' : L.length + ' abonnés') : 'Chargement…'}</p><Retour r={r} />
+    <div className="boite"><h2>Écrire un message</h2><label htmlFor="nls">Objet</label><input id="nls" maxLength={120} value={m.sujet} onChange={(e) => setM({ ...m, sujet: e.target.value })} /><label htmlFor="nlt">Message</label><textarea id="nlt" style={{ minHeight: 220 }} maxLength={5000} value={m.texte} onChange={(e) => setM({ ...m, texte: e.target.value })} /><p className="gris">Le lien de désinscription s’ajoute tout seul.</p>
+      {L?.length && m.sujet.trim() && m.texte.trim() ? <><p className="q">Envoyer depuis votre boîte mail</p><p className="gris">Votre messagerie s’ouvre avec les adresses en copie cachée : personne ne voit les autres.</p><div className="rang" style={{ marginTop: 12 }}>{lots.map((l, i) => <a key={i} className="btn b1 mini" href={'mailto:?bcc=' + l.map(encodeURIComponent).join(',') + '&subject=' + encodeURIComponent(m.sujet) + '&body=' + encodeURIComponent(fin)}><Mail size={18} aria-hidden="true" />{lots.length > 1 ? `Ouvrir le mail ${i + 1} sur ${lots.length}` : 'Ouvrir le mail'}</a>)}<button className="btn b2 bord mini" onClick={() => copier(fin, 'Message copié.')}>Copier le message</button></div></> : <p className="gris" style={{ marginTop: 14 }}>{L?.length ? 'Écrivez un objet et un message pour l’envoyer.' : ''}</p>}</div>
+    {L?.length ? <div className="boite"><h2>Abonnés</h2><button className="btn b2 bord mini" style={{ marginTop: 14 }} onClick={() => copier(L.map((x) => x.mail).join(', '), 'Adresses copiées.')}>Copier toutes les adresses</button>{copie ? <p className="bon" role="status">{copie}</p> : null}<ul className="fich">{L.map((x) => <li key={x.mail}><span>{x.mail}<br /><span className="gris">{jour(x.date)}</span></span><button className="lien rouge" disabled={att} onClick={() => confirm('Retirer ' + x.mail + ' ?') && faire(() => retirerAbonne(x.mail), null, () => setL(L.filter((y) => y.mail !== x.mail)))}>Retirer</button></li>)}</ul></div> : null}</>;
+}
+
 function Demande({ d, S, change, fermer, enleve }) {
   const [ed, setEd] = useState(false), [r, att, faire] = useAction(), c = d.champs, lien = (typeof location === 'undefined' ? '' : location.origin) + '/suivi/' + d.id, tel = numero(c.tel);
   const msg = d.statut === 'encours' || d.statut === 'livre' ? `Bonjour ${c.nom}, voici où en est votre projet : ${d.projet?.etape || 'démarrage'}${d.projet ? ', ' + d.projet.avance + ' %' : ''}.\n${lien}` : d.devis ? `Bonjour ${c.nom}, votre devis ${d.devis.numero} est prêt. Total : ${argent(total(d.devis).total, d.devis.monnaie)}.\nVous pouvez le lire et l’accepter ici :\n${lien}\n\nProxima Digital` : `Bonjour ${c.nom}, j’ai bien reçu votre demande. Je prépare votre devis.\n\nProxima Digital`;
@@ -62,6 +81,7 @@ function Demande({ d, S, change, fermer, enleve }) {
       <p style={{ margin: '12px 0 0' }}><a href={'tel:+' + tel}>{c.tel}</a>{c.mail ? <><br /><a href={'mailto:' + c.mail}>{c.mail}</a></> : null}<br /><span className="gris">Reçue le {jour(d.date)}</span></p>
       {d.retour ? <p className="err">Le client demande : {d.retour}</p> : null}{d.accepte && d.statut === 'accepte' ? <p className="bon">Devis accepté le {jour(d.accepte)}</p> : null}
       <div className="rang"><a className="btn bv" href={lienWa(tel, msg)} target="_blank" rel="noreferrer">{d.devis && ['envoye', 'modif', 'accepte'].includes(d.statut) ? 'Envoyer le devis sur WhatsApp' : 'Écrire sur WhatsApp'}</a>{!d.devis && !ed ? <button className="btn b1" onClick={() => setEd(true)}>Faire le devis</button> : null}<a className="btn b2 bord" href={'/suivi/' + d.id} target="_blank" rel="noreferrer">Voir la page du client</a></div></div>
+    <Acces d={d} tel={tel} change={change} />
     {ed ? <FaireDevis d={d} annuler={() => setEd(false)} fini={(x) => { change(x); setEd(false); scrollTo(0, 0); }} /> : d.devis ? <div className="boite"><LeDevis d={d} S={S} /><button className="btn b2 bord mini" style={{ marginTop: 20 }} onClick={() => setEd(true)}>Modifier le devis</button></div> : null}
     {['accepte', 'encours', 'livre'].includes(d.statut) ? <Projet key={d.projet?.date || 'p'} d={d} change={change} /> : null}
     <div className="boite"><h2>Cahier des charges</h2>{c.services.length || c.projet ? <CahierDesCharges d={d} /> : <p className="gris">Client ajouté par vous.</p>}</div>
@@ -111,6 +131,6 @@ function Reglages({ v, setV }) {
 export default function Admin({ depart, demandes, ouvrir }) {
   const [o, setO] = useState('demandes'), [c, setC] = useState(depart), met = (k) => (v) => setC((x) => ({ ...x, [k]: v }));
   return <div className="adm"><div className="dk tetea"><div><Logo /><a className="lien" href="/" target="_blank">Voir le site</a><form action={sortir}><button className="lien">Sortir</button></form></div></div>
-    <div className="onglets"><nav aria-label="Admin">{ONGLETS.map(([k, t]) => <button key={k} aria-current={o === k ? 'page' : undefined} onClick={() => { if (k === 'demandes' && o === k) { history.replaceState(null, '', '/admin'); location.reload(); return; } setO(k); scrollTo(0, 0); }}>{t}</button>)}</nav></div>
-    <main><div hidden={o !== 'demandes'}><Demandes depart={demandes} S={c.site} ouvrir={ouvrir} /></div>{o === 'realisations' ? <Realisations v={c.realisations} setV={met('realisations')} /> : null}{o === 'tarifs' ? <Tarifs v={c.tarifs} setV={met('tarifs')} /> : null}{o === 'reglages' ? <Reglages v={c.site} setV={met('site')} /> : null}</main></div>;
+    <div className="onglets"><nav aria-label="Admin">{ONGLETS.map(([k, t, I]) => <button key={k} aria-current={o === k ? 'page' : undefined} onClick={() => { if (k === 'demandes' && o === k) { history.replaceState(null, '', '/admin'); location.reload(); return; } setO(k); scrollTo(0, 0); }}><I size={18} aria-hidden="true" />{t}</button>)}</nav></div>
+    <main><div hidden={o !== 'demandes'}><Demandes depart={demandes} S={c.site} ouvrir={ouvrir} /></div>{o === 'newsletter' ? <Newsletter /> : null}{o === 'realisations' ? <Realisations v={c.realisations} setV={met('realisations')} /> : null}{o === 'tarifs' ? <Tarifs v={c.tarifs} setV={met('tarifs')} /> : null}{o === 'reglages' ? <Reglages v={c.site} setV={met('site')} /> : null}</main></div>;
 }

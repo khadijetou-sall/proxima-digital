@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { changerLeMien, cleValable, connecter, creerPremier, dejaCree, fermerSession, moi, refus } from '@/lib/comptes';
 import { changer } from '@/lib/contenu';
 import { changerSuivi, demandesPar, effacer, enregistrer, lire, nettoyer, nettoyerDevis, nouvelId, prochainNumero } from '@/lib/demandes';
+import { donnerAcces, oublierDemande } from '@/lib/clients';
+import { abonnes, desinscrire } from '@/lib/newsletter';
 import { STATUTS, etape, numero } from '@/lib/base';
 import { bloc, ligne } from '@/lib/stock';
 
@@ -39,4 +41,10 @@ export async function nouveauClient(o) {
   if (!c.nom) return { erreur: 'Écrivez le nom du client.' }; if (numero(c.tel).length < 9) return { erreur: 'Le numéro WhatsApp n’est pas complet.' };
   try { const id = nouvelId(); await enregistrer(id, { ...c, direct: true }); return { ok: true, d: await lire(id) }; } catch (e) { return rate(e, 'Le client n’a pas pu être ajouté.'); }
 }
-export async function supprimer(id) { if (!(await moi())) return FINI; try { await effacer(String(id)); return { ok: true }; } catch (e) { return rate(e, 'La demande n’a pas pu être supprimée.'); } }
+export async function supprimer(id) { if (!(await moi())) return FINI; try { const d = await lire(String(id)); if (d?.client) await oublierDemande(d.client, d.id); await effacer(String(id)); return { ok: true }; } catch (e) { return rate(e, 'La demande n’a pas pu être supprimée.'); } }
+export async function accesClient(id) {
+  if (!(await moi())) return FINI;
+  try { const d = await lire(String(id)); if (!d) return { erreur: 'Demande introuvable.' }; const r = await donnerAcces(d); await changerSuivi(d.id, (s) => ({ ...s, client: r.id })); return { ok: true, ...r, d: await lire(d.id) }; } catch (e) { return rate(e, 'L’accès n’a pas pu être créé.'); }
+}
+export async function lireAbonnes() { if (!(await moi())) return FINI; try { return { ok: true, L: await abonnes() }; } catch (e) { return rate(e, 'La liste n’a pas pu être lue.'); } }
+export async function retirerAbonne(m) { if (!(await moi())) return FINI; try { await desinscrire(String(m).slice(0, 120)); return { ok: true }; } catch (e) { return rate(e, 'L’adresse n’a pas pu être retirée.'); } }

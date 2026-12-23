@@ -1,4 +1,5 @@
-import '@fontsource-variable/fraunces';
+import '@fontsource-variable/montserrat';
+import '@fontsource-variable/inter';
 import './globals.css';
 export const metadata = {
   metadataBase: new URL(process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : 'http://localhost:3000'),
