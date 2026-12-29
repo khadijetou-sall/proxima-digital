@@ -4,11 +4,10 @@ Site de l’agence, avec demande de devis, suivi client et espace admin. Next.js
 
 | Adresse | À quoi ça sert |
 | --- | --- |
-| `/` | Accueil, à propos, audit, services, réalisations, contact |
+| `/` | Accueil, à propos, services (avec l’audit et l’aide aux idées), réalisations, contact |
 | `/devis` | Le client remplit son cahier des charges et l’envoie sur WhatsApp |
 | `/suivi/…` | Page personnelle du client : devis à accepter, avancement |
 | `/suivi/…/FA-…` | Une facture (ou un reçu, `RE-…`), à imprimer ou garder en PDF |
-| `/votre-idee` | Aide aux porteurs de projet |
 | `/client` | Espace client : créer un compte, se connecter, ses projets, ses devis, l’avancement |
 | `/client/compte` | Le client change son nom, son e-mail ou son mot de passe |
 | `/newsletter/arret` | Se désinscrire de la newsletter |

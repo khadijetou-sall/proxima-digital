@@ -1,7 +1,7 @@
 'use client';
-import { ClipboardCheck, FileText, Home, Images, Info, Layers, Lightbulb, Link2, Mail, MessageCircle, Phone, UserRound } from 'lucide-react';
+import { FileText, Home, Images, Info, Layers, Link2, Mail, MessageCircle, Phone, UserRound } from 'lucide-react';
 import Abonnement from './Abonnement';
-const MENU = [['/', 'Accueil', Home], ['/a-propos', 'À propos', Info], ['/services', 'Services', Layers], ['/votre-idee', 'Votre idée', Lightbulb], ['/audit', 'Audit', ClipboardCheck], ['/realisations', 'Réalisations', Images], ['/contact', 'Contact', Phone]];
+const MENU = [['/', 'Accueil', Home], ['/a-propos', 'À propos', Info], ['/services', 'Services', Layers], ['/realisations', 'Réalisations', Images], ['/contact', 'Contact', Phone]];
 export const Logo = ({ clair }) => <a href="/" className={'logo' + (clair ? ' clair' : '')}><span><img src="/img/16ac727e29.png" alt="" width="38" height="38" /></span>Proxima Digital</a>;
 export function Entete({ actif }) {
   const lien = (h, t, c) => <a key={h} href={h} className={[c, h === actif && 'on'].filter(Boolean).join(' ') || undefined} aria-current={h === actif ? 'page' : undefined}>{t}</a>;

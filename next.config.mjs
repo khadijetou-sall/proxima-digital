@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Anciennes pages, devenues des parties de la page Services
+  async redirects() { return [{ source: '/audit', destination: '/services#audit', permanent: true }, { source: '/votre-idee', destination: '/services#idee', permanent: true }]; },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

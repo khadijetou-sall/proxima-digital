@@ -13,7 +13,7 @@ export const Mobile = ({ T }) => (
 export const Idee = () => (
   <section className="bande"><div className="dedans"><h2>De l’idée à la réalité</h2><p className="intro">Vous avez une idée, mais vous ne savez pas par où commencer ? Racontez-la-nous. On construit le projet avec vous.</p>
     <ol className="trois">{[[Lightbulb, 'Vous avez une idée', 'Même floue, même écrite sur un bout de papier.'], [Map, 'On trace le chemin', 'Marché, nom, image, prix et premières étapes.'], [Rocket, 'On la lance ensemble', 'Site, application, réseaux et premiers clients.']].map(([I, a, b]) => <li key={a}><i className="tuile"><I size={28} aria-hidden="true" /></i><h3>{a}</h3><p>{b}</p></li>)}</ol>
-    <div className="rang"><a className="btn b1" href="/votre-idee"><Lightbulb size={20} aria-hidden="true" />Lancer mon idée</a></div></div></section>
+    <div className="rang"><a className="btn b1" href="/services#idee"><Lightbulb size={20} aria-hidden="true" />Lancer mon idée</a></div></div></section>
 );
 export const Newsletter = () => (
   <section className="bande lettre"><div className="dedans"><i className="tuile"><Mail size={28} aria-hidden="true" /></i><div><h2>Un conseil digital dans votre boîte mail</h2><p className="intro">Des idées simples pour faire grandir votre entreprise. Vous pouvez arrêter quand vous voulez.</p></div><Abonnement id="accueil" /></div></section>
