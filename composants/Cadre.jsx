@@ -17,7 +17,7 @@ export function Entete({ actif }) {
 export function Pied({ S, sansBulle }) {
   return (<>
     <footer className="dk pied"><div>
-      <div className="marque"><Logo /><p>Modernité, amana, innovation.</p><p className="q">Notre newsletter</p><Abonnement id="pied" /></div>
+      <div className="marque"><Logo /><p>Modernité, amana, innovation.</p><p className="q">Des conseils gratuits pour votre entreprise</p><Abonnement id="pied" /></div>
       <div>{MENU.slice(1).map(([h, t, I]) => <a key={h} href={h}><I size={17} aria-hidden="true" />{t}</a>)}</div>
       <div><a href="/client"><UserRound size={17} aria-hidden="true" />Espace client</a><a href="/devis"><FileText size={17} aria-hidden="true" />Demander un devis</a><a href={'https://wa.me/' + S.whatsapp}><MessageCircle size={17} aria-hidden="true" />{S.tel}</a><a href={'mailto:' + S.email}><Mail size={17} aria-hidden="true" />{S.email}</a><a href={S.instagram}><Link2 size={17} aria-hidden="true" />Instagram</a><a href={S.tiktok}><Link2 size={17} aria-hidden="true" />TikTok</a><a href={S.linkedin}><Link2 size={17} aria-hidden="true" />LinkedIn</a></div>
     </div></footer>
