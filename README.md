@@ -7,10 +7,11 @@ Site de l’agence, avec demande de devis, suivi client et espace admin. Next.js
 | `/` | Accueil, à propos, audit, services, réalisations, contact |
 | `/devis` | Le client remplit son cahier des charges et l’envoie sur WhatsApp |
 | `/suivi/…` | Page personnelle du client : devis à accepter, avancement |
+| `/suivi/…/FA-…` | Une facture (ou un reçu, `RE-…`), à imprimer ou garder en PDF |
 | `/votre-idee` | Aide aux porteurs de projet |
 | `/client` | Espace client : ses projets, ses devis, l’avancement |
 | `/newsletter/arret` | Se désinscrire de la newsletter |
-| `/admin` | Demandes, devis, accès clients, newsletter, réalisations, tarifs, réglages |
+| `/admin` | Demandes, devis, factures, reçus, accès clients, newsletter, réalisations, tarifs, réglages |
 
 ## Travailler dessus
 

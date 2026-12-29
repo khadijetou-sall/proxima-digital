@@ -3,20 +3,14 @@ import { useEffect, useState } from 'react';
 import { Logo } from '@/composants/Cadre';
 import { CahierDesCharges, LeDevis } from '@/composants/Fiche';
 import { CATEGORIES_REAL, CONCEPTS, GROUPES, SERVICES, STATUTS, argent, etape, jour, lienWa, numero, total } from '@/lib/base';
-import { Images, Inbox, KeyRound, Mail, MessageCircle, Settings, Tag } from 'lucide-react';
-import { accesClient, garder, garderDevis, garderProjet, lireAbonnes, mettreStatut, monMotDePasse, nouveauClient, plusAnciennes, retirerAbonne, sortir, supprimer } from './actions';
+import { FileText, Images, Inbox, KeyRound, Mail, MessageCircle, Settings, Tag } from 'lucide-react';
+import { accesClient, garder, garderProjet, lireAbonnes, mettreStatut, monMotDePasse, nouveauClient, plusAnciennes, retirerAbonne, sortir, supprimer } from './actions';
+import { FaireDevis, Retour, plat, useAction } from './outils';
+import { Documents, Factures } from './Documents';
 
-const ONGLETS = [['demandes', 'Demandes', Inbox], ['newsletter', 'Newsletter', Mail], ['realisations', 'Réalisations', Images], ['tarifs', 'Tarifs', Tag], ['reglages', 'Réglages', Settings]];
+const ONGLETS = [['demandes', 'Demandes', Inbox], ['documents', 'Devis et factures', FileText], ['newsletter', 'Newsletter', Mail], ['realisations', 'Réalisations', Images], ['tarifs', 'Tarifs', Tag], ['reglages', 'Réglages', Settings]];
 const Puce = ({ s }) => <span className="puce" style={{ background: STATUTS[s][1], color: STATUTS[s][2] }}>{STATUTS[s][0]}</span>;
-const plat = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const noms = (d) => d.champs.services.map((s) => SERVICES.find((x) => x.id === s.id).nom).join(', ');
-const Retour = ({ r }) => r ? <p className={r.erreur ? 'err' : 'bon'} role={r.erreur ? 'alert' : 'status'}>{r.erreur || r.ok}</p> : null;
-
-function useAction() { // évite les doubles appuis et affiche la réponse
-  const [r, setR] = useState(null), [att, setAtt] = useState(false);
-  const faire = async (f, bon, suite) => { if (att) return; setAtt(true); setR(null); try { const x = await f(); if (x.erreur) setR(x); else { setR(bon ? { ok: bon } : null); suite?.(x); } } catch (_) { setR({ erreur: 'La connexion a coupé. Réessayez.' }); } finally { setAtt(false); } };
-  return [r, att, faire, setR];
-}
 async function envoyerPhoto(f) { // réduit la photo dans le navigateur, puis l’envoie
   const u = URL.createObjectURL(f);
   try {
@@ -26,23 +20,6 @@ async function envoyerPhoto(f) { // réduit la photo dans le navigateur, puis l�
     const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.84)), r = await fetch('/api/admin/photo', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: b }), j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.erreur || 'La photo n’a pas pu être envoyée.'); return j.id;
   } finally { URL.revokeObjectURL(u); }
-}
-
-const LIGNE = { texte: '', qte: 1, prix: '' };
-function FaireDevis({ d, fini, annuler }) {
-  const [v, setV] = useState(() => d.devis ? JSON.parse(JSON.stringify(d.devis)) : { lignes: d.champs.services.length ? d.champs.services.map((s) => ({ ...LIGNE, texte: [SERVICES.find((x) => x.id === s.id).nom, s.rep.type || [].concat(s.rep.quoi || []).join(', ')].filter(Boolean).join(' : ').replace(' : Je ne sais pas encore', '') })) : [{ ...LIGNE }], monnaie: '€', remise: 0, acompte: 50, delai: '', valide: 30, note: '' });
-  const [r, att, faire] = useAction(), met = (k) => (e) => setV({ ...v, [k]: e.target.value }), num = (x) => Number(String(x).replace(/\s/g, '').replace(',', '.')) || 0;
-  const ligne = (i, k, x) => setV({ ...v, lignes: v.lignes.map((l, j) => (j === i ? { ...l, [k]: x } : l)) });
-  const t = total({ lignes: v.lignes.map((l) => ({ qte: num(l.qte), prix: num(l.prix) })), remise: num(v.remise), acompte: num(v.acompte) });
-  const garde = () => faire(() => { if (v.lignes.some((l) => l.texte.trim() && !num(l.prix)) && !confirm('Une ligne est à 0. Garder le devis quand même ?')) return { ok: true, stop: true }; return garderDevis(d.id, v); }, null, (x) => x.d && fini(x.d));
-  return <div className="boite"><h2>{d.devis ? 'Modifier le devis ' + d.devis.numero : 'Faire le devis'}</h2>
-    <fieldset><legend>Monnaie</legend><div className="puces">{['€', 'MRU', 'DH'].map((m) => <label key={m}><input type="radio" name="mon" checked={v.monnaie === m} onChange={() => setV({ ...v, monnaie: m })} /><span>{m}</span></label>)}</div></fieldset>
-    {v.lignes.map((l, i) => <div key={i} className="lg"><div><label htmlFor={'t' + i}>Prestation</label><input id={'t' + i} value={l.texte} maxLength={200} onChange={(e) => ligne(i, 'texte', e.target.value)} /></div><div><label htmlFor={'q' + i}>Quantité</label><input id={'q' + i} inputMode="decimal" value={l.qte} onChange={(e) => ligne(i, 'qte', e.target.value)} /></div><div><label htmlFor={'p' + i}>Prix unitaire ({v.monnaie})</label><input id={'p' + i} inputMode="decimal" value={l.prix} onChange={(e) => ligne(i, 'prix', e.target.value)} /></div>{v.lignes.length > 1 ? <button className="lien rouge sup" onClick={() => setV({ ...v, lignes: v.lignes.filter((_, j) => j !== i) })}>Retirer cette ligne</button> : null}</div>)}
-    <button className="btn b2 bord mini" style={{ marginTop: 12 }} onClick={() => setV({ ...v, lignes: [...v.lignes, { ...LIGNE }] })}>Ajouter une ligne</button>
-    <div className="deuxc"><div><label htmlFor="rem">Remise (%)</label><input id="rem" inputMode="decimal" value={v.remise} onChange={met('remise')} /></div><div><label htmlFor="aco">Acompte au démarrage (%)</label><input id="aco" inputMode="decimal" value={v.acompte} onChange={met('acompte')} /></div><div><label htmlFor="del">Délai</label><input id="del" value={v.delai} maxLength={80} placeholder="3 semaines" onChange={met('delai')} /></div><div><label htmlFor="val">Valable (jours)</label><input id="val" inputMode="numeric" value={v.valide} onChange={met('valide')} /></div></div>
-    <label htmlFor="not">Note pour le client</label><textarea id="not" value={v.note} maxLength={1500} onChange={met('note')} />
-    <div className="devis"><div className="resume"><div className="tot"><span>Total</span><span>{argent(t.total, v.monnaie)}</span></div>{num(v.acompte) ? <div><span>Acompte</span><span>{argent(t.acompte, v.monnaie)}</span></div> : null}</div></div>
-    <Retour r={r} /><div className="rang"><button className="btn b1" disabled={att} onClick={garde}>{att ? 'Enregistrement…' : 'Enregistrer le devis'}</button><button className="btn b2 bord" onClick={annuler}>Annuler</button></div></div>;
 }
 
 function Projet({ d, change }) {
@@ -73,26 +50,27 @@ function Newsletter() {
     {L?.length ? <div className="boite"><h2>Abonnés</h2><button className="btn b2 bord mini" style={{ marginTop: 14 }} onClick={() => copier(L.map((x) => x.mail).join(', '), 'Adresses copiées.')}>Copier toutes les adresses</button>{copie ? <p className="bon" role="status">{copie}</p> : null}<ul className="fich">{L.map((x) => <li key={x.mail}><span>{x.mail}<br /><span className="gris">{jour(x.date)}</span></span><button className="lien rouge" disabled={att} onClick={() => confirm('Retirer ' + x.mail + ' ?') && faire(() => retirerAbonne(x.mail), null, () => setL(L.filter((y) => y.mail !== x.mail)))}>Retirer</button></li>)}</ul></div> : null}</>;
 }
 
-function Demande({ d, S, change, fermer, enleve }) {
-  const [ed, setEd] = useState(false), [r, att, faire] = useAction(), c = d.champs, lien = (typeof location === 'undefined' ? '' : location.origin) + '/suivi/' + d.id, tel = numero(c.tel);
+function Demande({ d, S, change, fermer, enleve, but }) {
+  const [ed, setEd] = useState(but === 'devis' && !d.devis), [r, att, faire] = useAction(), c = d.champs, lien = (typeof location === 'undefined' ? '' : location.origin) + '/suivi/' + d.id, tel = numero(c.tel);
   const msg = d.statut === 'encours' || d.statut === 'livre' ? `Bonjour ${c.nom}, voici où en est votre projet : ${d.projet?.etape || 'démarrage'}${d.projet ? ', ' + d.projet.avance + ' %' : ''}.\n${lien}` : d.devis ? `Bonjour ${c.nom}, votre devis ${d.devis.numero} est prêt. Total : ${argent(total(d.devis).total, d.devis.monnaie)}.\nVous pouvez le lire et l’accepter ici :\n${lien}\n\nProxima Digital` : `Bonjour ${c.nom}, j’ai bien reçu votre demande. Je prépare votre devis.\n\nProxima Digital`;
-  return <><button className="lien" onClick={fermer}>← Toutes les demandes</button>
+  return <><button className="lien" onClick={fermer}>← Retour à la liste</button>
     <div className="boite" style={{ marginTop: 6 }}><div className="entete"><div><h2>{c.nom}</h2><p className="gris">{[c.entreprise, c.ville].filter(Boolean).join(', ')}</p></div><Puce s={d.statut} /></div>
       <p style={{ margin: '12px 0 0' }}><a href={'tel:+' + tel}>{c.tel}</a>{c.mail ? <><br /><a href={'mailto:' + c.mail}>{c.mail}</a></> : null}<br /><span className="gris">Reçue le {jour(d.date)}</span></p>
       {d.retour ? <p className="err">Le client demande : {d.retour}</p> : null}{d.accepte && d.statut === 'accepte' ? <p className="bon">Devis accepté le {jour(d.accepte)}</p> : null}
       <div className="rang"><a className="btn bv" href={lienWa(tel, msg)} target="_blank" rel="noreferrer">{d.devis && ['envoye', 'modif', 'accepte'].includes(d.statut) ? 'Envoyer le devis sur WhatsApp' : 'Écrire sur WhatsApp'}</a>{!d.devis && !ed ? <button className="btn b1" onClick={() => setEd(true)}>Faire le devis</button> : null}<a className="btn b2 bord" href={'/suivi/' + d.id} target="_blank" rel="noreferrer">Voir la page du client</a></div></div>
     <Acces d={d} tel={tel} change={change} />
     {ed ? <FaireDevis d={d} annuler={() => setEd(false)} fini={(x) => { change(x); setEd(false); scrollTo(0, 0); }} /> : d.devis ? <div className="boite"><LeDevis d={d} S={S} /><button className="btn b2 bord mini" style={{ marginTop: 20 }} onClick={() => setEd(true)}>Modifier le devis</button></div> : null}
+    <Factures d={d} tel={tel} change={change} ouvert={but === 'facture'} />
     {['accepte', 'encours', 'livre'].includes(d.statut) ? <Projet key={d.projet?.date || 'p'} d={d} change={change} /> : null}
     <div className="boite"><h2>Cahier des charges</h2>{c.services.length || c.projet ? <CahierDesCharges d={d} /> : <p className="gris">Client ajouté par vous.</p>}</div>
     <div className="boite"><label htmlFor="st" style={{ marginTop: 0 }}>Changer le statut</label><select id="st" value={d.statut} disabled={att} onChange={(e) => { const s = e.target.value; faire(() => mettreStatut(d.id, s), 'Statut changé.', (x) => change(x.d)); }}>{Object.entries(STATUTS).filter(([k]) => d.devis || !['envoye', 'modif', 'accepte'].includes(k) || k === d.statut).map(([k, x]) => <option key={k} value={k}>{x[0]}</option>)}</select><Retour r={r} />
       <button className="lien rouge" style={{ marginTop: 12 }} disabled={att} onClick={() => { if (confirm('Supprimer définitivement cette demande, ses fichiers et son devis ?')) faire(() => supprimer(d.id), null, enleve); }}>Supprimer cette demande</button></div></>;
 }
 
-function Demandes({ depart, S, ouvrir }) {
-  const [L, setL] = useState(depart.D), [suite, setSuite] = useState(depart.suite), [un, setUn] = useState(ouvrir), [f, setF] = useState('tout'), [q, setQ] = useState(''), [neuf, setNeuf] = useState(null), [r, att, faire] = useAction();
-  const d = L.find((x) => x.id === un), ouvre = (id) => { setUn(id); history.replaceState(null, '', id ? '/admin?d=' + id : '/admin'); scrollTo(0, 0); }, change = (x) => setL((o) => o.map((y) => (y.id === x.id ? x : y)));
-  if (d) return <Demande key={d.id} d={d} S={S} change={change} fermer={() => ouvre(null)} enleve={() => { setL(L.filter((x) => x.id !== d.id)); ouvre(null); }} />;
+function Demandes({ L, setL, suite, setSuite, un, but, ouvre, change, S }) {
+  const [f, setF] = useState('tout'), [q, setQ] = useState(''), [neuf, setNeuf] = useState(null), [r, att, faire] = useAction();
+  const d = L.find((x) => x.id === un);
+  if (d) return <Demande key={d.id + but} but={but} d={d} S={S} change={change} fermer={() => ouvre(null)} enleve={() => { setL(L.filter((x) => x.id !== d.id)); ouvre(null); }} />;
   const V = L.filter((x) => (f === 'tout' || x.statut === f) && (!q.trim() || plat([x.champs.nom, x.champs.entreprise, x.champs.mail, x.champs.tel, noms(x), x.devis?.numero].join(' ')).includes(plat(q.trim()))));
   return <><div className="entete"><h1 style={{ margin: 0, letterSpacing: '-.03em' }}>Demandes</h1><button className="btn b1 mini" onClick={() => setNeuf({ nom: '', tel: '', entreprise: '', projet: '' })}>Nouveau client</button></div>
     {neuf ? <div className="boite" style={{ marginTop: 16 }}><h2>Nouveau client</h2><p className="gris">Pour faire un devis à quelqu’un qui n’a pas rempli le formulaire.</p>{[['nom', 'Nom'], ['tel', 'Numéro WhatsApp'], ['entreprise', 'Entreprise (facultatif)']].map(([k, t]) => <div key={k}><label htmlFor={'n' + k}>{t}</label><input id={'n' + k} type={k === 'tel' ? 'tel' : 'text'} value={neuf[k]} onChange={(e) => setNeuf({ ...neuf, [k]: e.target.value })} /></div>)}<label htmlFor="npr">Son besoin (facultatif)</label><textarea id="npr" value={neuf.projet} onChange={(e) => setNeuf({ ...neuf, projet: e.target.value })} /><Retour r={r} /><div className="rang"><button className="btn b1" disabled={att} onClick={() => faire(() => nouveauClient(neuf), null, (x) => { setL([x.d, ...L]); setNeuf(null); ouvre(x.d.id); })}>Ajouter</button><button className="btn b2 bord" onClick={() => setNeuf(null)}>Annuler</button></div></div> : null}
@@ -129,8 +107,9 @@ function Reglages({ v, setV }) {
 }
 
 export default function Admin({ depart, demandes, ouvrir }) {
-  const [o, setO] = useState('demandes'), [c, setC] = useState(depart), met = (k) => (v) => setC((x) => ({ ...x, [k]: v }));
+  const [o, setO] = useState('demandes'), [L, setL] = useState(demandes.D), [suite, setSuite] = useState(demandes.suite), [un, setUn] = useState(ouvrir), [but, setBut] = useState(''), [retour, setRetour] = useState('demandes'), [c, setC] = useState(depart);
+  const change = (x) => setL((l) => l.map((y) => (y.id === x.id ? x : y))), ouvre = (id, b = '', de = 'demandes') => { setUn(id); setBut(b); if (id) { setRetour(de); setO('demandes'); } else setO(retour); history.replaceState(null, '', id ? '/admin?d=' + id : '/admin'); scrollTo(0, 0); }, met = (k) => (v) => setC((x) => ({ ...x, [k]: v }));
   return <div className="adm"><div className="dk tetea"><div><Logo /><a className="lien" href="/" target="_blank">Voir le site</a><form action={sortir}><button className="lien">Sortir</button></form></div></div>
     <div className="onglets"><nav aria-label="Admin">{ONGLETS.map(([k, t, I]) => <button key={k} aria-current={o === k ? 'page' : undefined} onClick={() => { if (k === 'demandes' && o === k) { history.replaceState(null, '', '/admin'); location.reload(); return; } setO(k); scrollTo(0, 0); }}><I size={18} aria-hidden="true" />{t}</button>)}</nav></div>
-    <main><div hidden={o !== 'demandes'}><Demandes depart={demandes} S={c.site} ouvrir={ouvrir} /></div>{o === 'newsletter' ? <Newsletter /> : null}{o === 'realisations' ? <Realisations v={c.realisations} setV={met('realisations')} /> : null}{o === 'tarifs' ? <Tarifs v={c.tarifs} setV={met('tarifs')} /> : null}{o === 'reglages' ? <Reglages v={c.site} setV={met('site')} /> : null}</main></div>;
+    <main><div hidden={o !== 'demandes'}><Demandes L={L} setL={setL} suite={suite} setSuite={setSuite} un={un} but={but} ouvre={ouvre} change={change} S={c.site} /></div>{o === 'documents' ? <Documents L={L} setL={setL} suite={suite} ouvre={ouvre} infos={c.documents} setInfos={met('documents')} /> : null}{o === 'newsletter' ? <Newsletter /> : null}{o === 'realisations' ? <Realisations v={c.realisations} setV={met('realisations')} /> : null}{o === 'tarifs' ? <Tarifs v={c.tarifs} setV={met('tarifs')} /> : null}{o === 'reglages' ? <Reglages v={c.site} setV={met('site')} /> : null}</main></div>;
 }

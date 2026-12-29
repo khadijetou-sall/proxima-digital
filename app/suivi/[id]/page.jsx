@@ -3,7 +3,7 @@ import { moi } from '@/lib/comptes';
 import { contenu } from '@/lib/contenu';
 import { lire } from '@/lib/demandes';
 import { Entete, Pied } from '@/composants/Cadre';
-import { Avancement, CahierDesCharges, LeDevis } from '@/composants/Fiche';
+import { Avancement, CahierDesCharges, LeDevis, MesFactures } from '@/composants/Fiche';
 import Reponse from './Reponse';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Votre projet', robots: { index: false, follow: false } };
@@ -16,6 +16,7 @@ export default async function Page({ params }) {
     <main className="page">
       {d.projet && ['encours', 'livre'].includes(d.statut) ? <div className="boite noimp"><Avancement p={d.projet} /></div> : null}
       {d.devis && d.statut !== 'refuse' ? <div className="boite"><LeDevis d={d} S={S} /><Reponse id={id} numero={d.devis.numero} date={d.devis.date} nom={d.champs.nom} statut={d.statut} expire={expire} wa={S.whatsapp} /></div> : null}
+      <MesFactures d={d} />
       <div className="boite noimp"><h2>Votre demande</h2>{d.retour ? <dl><div><dt>Changement demandé</dt><dd>{d.retour}</dd></div></dl> : null}<CahierDesCharges d={d} /></div>
     </main><Pied S={S} sansBulle />
   </>);

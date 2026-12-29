@@ -3,10 +3,10 @@ import { revalidatePath, revalidateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { changerLeMien, cleValable, connecter, creerPremier, dejaCree, fermerSession, moi, refus } from '@/lib/comptes';
 import { changer } from '@/lib/contenu';
-import { changerSuivi, demandesPar, effacer, enregistrer, lire, nettoyer, nettoyerDevis, nouvelId, prochainNumero } from '@/lib/demandes';
+import { changerSuivi, demandesPar, effacer, enregistrer, lire, nettoyer, nettoyerDevis, nettoyerFacture, nettoyerPaiement, nouvelId, prochainNumero } from '@/lib/demandes';
 import { donnerAcces, oublierDemande } from '@/lib/clients';
 import { abonnes, desinscrire } from '@/lib/newsletter';
-import { STATUTS, etape, numero } from '@/lib/base';
+import { STATUTS, etape, numero, resteDevis, total } from '@/lib/base';
 import { bloc, ligne } from '@/lib/stock';
 
 const FINI = { erreur: 'Votre session est finie. Rechargez la page et reconnectez-vous.' };
@@ -36,12 +36,22 @@ export async function mettreStatut(id, statut) { return finir(id, (s) => { if (!
 export async function garderProjet(id, o) {
   return finir(id, (s) => { const a = Math.max(0, Math.min(100, Math.round(Number(o?.avance) || 0))); return { ...s, statut: a >= 100 ? 'livre' : 'encours', projet: { avance: a, etape: etape(a), jours: Math.max(0, Math.min(999, Math.round(Number(o?.jours) || 0))), message: bloc(o?.message, 600), lien: /^https:\/\/\S+$/.test(ligne(o?.lien, 200)) ? ligne(o.lien, 200) : '', date: new Date().toISOString() } }; }, 'L’avancement n’a pas été enregistré.');
 }
+export async function creerFacture(id, o) {
+  return finir(id, async (s) => {
+    const f = nettoyerFacture(o, s.devis); if (f.type !== 'libre' && total(f).total > resteDevis(s) + 0.01) throw new Error('Cette facture dépasse le reste du devis.');
+    if ((s.factures || []).length >= 60) throw new Error('Trop de factures pour ce client.'); return { ...s, factures: [{ ...f, numero: await prochainNumero('FA') }, ...(s.factures || [])] };
+  }, 'La facture n’a pas pu être enregistrée.');
+}
+const surFacture = (id, n, g, m) => finir(id, async (s) => { const f = (s.factures || []).find((x) => x.numero === n); if (!f) throw new Error('Facture introuvable.'); const y = await g(f); return { ...s, factures: s.factures.map((x) => (x.numero === n ? y : x)) }; }, m);
+export async function payerFacture(id, n, o) { return surFacture(id, n, async (f) => { if (f.annulee || f.paye) throw new Error('Cette facture est déjà payée ou annulée.'); const paye = nettoyerPaiement(o); return { ...f, paye, recu: f.recu || (await prochainNumero('RE')) }; }, 'Le paiement n’a pas pu être enregistré.'); }
+export async function retirerPaiement(id, n) { return surFacture(id, n, (f) => ({ ...f, paye: null }), 'Le paiement n’a pas pu être retiré.'); }
+export async function annulerFacture(id, n) { return surFacture(id, n, (f) => { if (f.paye) throw new Error('Retirez d’abord le paiement.'); return { ...f, annulee: new Date().toISOString() }; }, 'La facture n’a pas pu être annulée.'); }
 export async function nouveauClient(o) {
   if (!(await moi())) return FINI; const c = nettoyer({ nom: o?.nom, entreprise: o?.entreprise, tel: o?.tel, projet: o?.projet });
   if (!c.nom) return { erreur: 'Écrivez le nom du client.' }; if (numero(c.tel).length < 9) return { erreur: 'Le numéro WhatsApp n’est pas complet.' };
   try { const id = nouvelId(); await enregistrer(id, { ...c, direct: true }); return { ok: true, d: await lire(id) }; } catch (e) { return rate(e, 'Le client n’a pas pu être ajouté.'); }
 }
-export async function supprimer(id) { if (!(await moi())) return FINI; try { const d = await lire(String(id)); if (d?.client) await oublierDemande(d.client, d.id); await effacer(String(id)); return { ok: true }; } catch (e) { return rate(e, 'La demande n’a pas pu être supprimée.'); } }
+export async function supprimer(id) { if (!(await moi())) return FINI; try { const d = await lire(String(id)); if (d?.factures?.length) return { erreur: 'Ce client a des factures : il faut les garder.' }; if (d?.client) await oublierDemande(d.client, d.id); await effacer(String(id)); return { ok: true }; } catch (e) { return rate(e, 'La demande n’a pas pu être supprimée.'); } }
 export async function accesClient(id) {
   if (!(await moi())) return FINI;
   try { const d = await lire(String(id)); if (!d) return { erreur: 'Demande introuvable.' }; const r = await donnerAcces(d); await changerSuivi(d.id, (s) => ({ ...s, client: r.id })); return { ok: true, ...r, d: await lire(d.id) }; } catch (e) { return rate(e, 'L’accès n’a pas pu être créé.'); }
