@@ -3,13 +3,14 @@ import { useEffect, useState } from 'react';
 import { PuceF } from '@/composants/Fiche';
 import { MOYENS, STATUTS, argent, etatFacture, jour, lienWa, resteDevis, total } from '@/lib/base';
 import { annulerFacture, creerFacture, garder, nouveauClient, payerFacture, retirerPaiement } from './actions';
-import { LIGNE, Lignes, Retour, num, plat, useAction } from './outils';
+import { monnaieDe } from '@/lib/pays';
+import { LIGNE, Lignes, Retour, num, paysDe, plat, useAction } from './outils';
 
 const aujourdhui = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca' }).format(new Date());
 
 function FaireFacture({ d, fini, annuler }) {
   const v0 = d.devis, reste = resteDevis(d), deja = (d.factures || []).some((f) => !f.annulee && f.type !== 'libre' && f.devis === v0?.numero), aco = v0?.acompte ? Math.min(reste, total(v0).acompte) : 0;
-  const base = { remise: 0, jours: 7, note: '', monnaie: v0?.monnaie || '€' };
+  const base = { remise: 0, jours: 7, note: '', pays: paysDe(d), monnaie: v0?.monnaie || monnaieDe(paysDe(d)) };
   const modele = (type) => type === 'acompte' ? { ...base, type, lignes: [{ texte: `Acompte de ${v0.acompte} % sur le devis ${v0.numero}`, qte: 1, prix: aco }] } : type === 'solde' ? { ...base, type, lignes: [{ texte: deja ? `Solde du devis ${v0.numero}` : `Devis ${v0.numero}, montant total`, qte: 1, prix: reste }] } : { ...base, type: 'libre', lignes: [{ ...LIGNE }] };
   const T = [...(v0 && aco > 0 && !deja ? [['acompte', 'Acompte']] : []), ...(v0 && reste > 0 ? [['solde', deja ? 'Le reste' : 'Tout le devis']] : []), ['libre', 'Autre facture']];
   const [v, setV] = useState(() => modele(T[0][0])), [r, att, faire] = useAction(), t = total({ lignes: v.lignes.map((l) => ({ qte: num(l.qte), prix: num(l.prix) })), remise: num(v.remise) });

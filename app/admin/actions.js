@@ -7,6 +7,7 @@ import { changerSuivi, demandesPar, effacer, enregistrer, lire, nettoyer, nettoy
 import { donnerAcces, oublierDemande } from '@/lib/clients';
 import { abonnes, desinscrire } from '@/lib/newsletter';
 import { STATUTS, etape, numero, resteDevis, total } from '@/lib/base';
+import { MONNAIES } from '@/lib/pays';
 import { bloc, ligne } from '@/lib/stock';
 
 const FINI = { erreur: 'Votre session est finie. Rechargez la page et reconnectez-vous.' };
@@ -35,6 +36,11 @@ export async function garderDevis(id, o) {
 export async function mettreStatut(id, statut) { return finir(id, (s) => { if (!Object.hasOwn(STATUTS, statut)) throw new Error('Statut inconnu.'); return { ...s, statut, projet: statut === 'livre' ? { ...s.projet, avance: 100, jours: 0 } : s.projet }; }, 'Le statut n’a pas changé.'); }
 export async function garderProjet(id, o) {
   return finir(id, (s) => { const a = Math.max(0, Math.min(100, Math.round(Number(o?.avance) || 0))); return { ...s, statut: a >= 100 ? 'livre' : 'encours', projet: { avance: a, etape: etape(a), jours: Math.max(0, Math.min(999, Math.round(Number(o?.jours) || 0))), message: bloc(o?.message, 600), lien: /^https:\/\/\S+$/.test(ligne(o?.lien, 200)) ? ligne(o.lien, 200) : '', date: new Date().toISOString() } }; }, 'L’avancement n’a pas été enregistré.');
+}
+// Taux du jour pour 1 €, gardés 12 heures. Source : exchangerate-api.com
+export async function lireTaux() {
+  if (!(await moi())) return FINI;
+  try { const r = await fetch('https://open.er-api.com/v6/latest/EUR', { next: { revalidate: 43200 }, signal: AbortSignal.timeout(6000) }), j = await r.json(); if (j.result !== 'success' || !(j.rates?.MRU > 0)) throw new Error('taux'); return { ok: true, taux: Object.fromEntries(Object.values(MONNAIES).map((c) => [c, Number(j.rates[c]) || 0])), date: new Date(j.time_last_update_unix * 1000).toISOString() }; } catch (e) { console.error('taux', e.message); return { erreur: 'Les taux du jour ne répondent pas.' }; }
 }
 export async function creerFacture(id, o) {
   return finir(id, async (s) => {

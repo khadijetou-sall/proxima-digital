@@ -9,13 +9,15 @@ export function CahierDesCharges({ d }) {
     {c.fichiers.length ? <><p className="q">Fichiers joints</p><ul className="fich">{c.fichiers.map((f, i) => <li key={i}><a href={`/api/fichier/${d.id}/${i}`} target="_blank" rel="noreferrer">{f}</a></li>)}</ul></> : null}
   </>);
 }
+// En Mauritanie, beaucoup comptent encore en anciennes ouguiyas (1 MRU = 10 MRO).
+const Ancienne = ({ n, m }) => (m === 'MRU' ? <div className="gris" style={{ margin: 0 }}><span>En anciennes ouguiyas</span><span>{argent(n * 10, 'MRO')}</span></div> : null);
 export function LeDevis({ d, S }) {
   const v = d.devis, t = total(v), m = (n) => argent(n, v.monnaie), fin = new Date(new Date(v.date).getTime() + v.valide * 864e5);
   return (
     <div className="devis"><div className="entete"><div><h2>Devis {v.numero}</h2><p className="gris">Du {jour(v.date)}, valable jusqu’au {jour(fin)}</p></div><div style={{ lineHeight: 1.4 }}><strong>Proxima Digital</strong><br />{S.tel}<br />{S.email}</div></div>
-      <p style={{ margin: '18px 0 0' }}>Pour : <strong>{d.champs.nom}</strong>{d.champs.entreprise ? ', ' + d.champs.entreprise : ''}</p>
+      <p style={{ margin: '18px 0 0' }}>Pour : <strong>{d.champs.nom}</strong>{d.champs.entreprise ? ', ' + d.champs.entreprise : ''}{v.pays && v.pays !== 'Autre pays' ? ', ' + v.pays : ''}</p>
       <table><thead><tr><th>Prestation</th><th className="n">Quantité</th><th className="n">Prix unitaire</th><th className="n">Total</th></tr></thead><tbody>{v.lignes.map((l, i) => <tr key={i}><td>{l.texte}{l.qte !== 1 ? <span className="gris qt"> × {l.qte}</span> : null}</td><td className="n">{l.qte}</td><td className="n">{m(l.prix)}</td><td className="n">{m(l.qte * l.prix)}</td></tr>)}</tbody></table>
-      <div className="resume">{v.remise ? <><div><span>Sous-total</span><span>{m(t.sous)}</span></div><div><span>Remise {v.remise} %</span><span>−{m(t.remise)}</span></div></> : null}<div className="tot"><span>Total</span><span>{m(t.total)}</span></div>{v.acompte ? <div><span>À payer au démarrage ({v.acompte} %)</span><strong>{m(t.acompte)}</strong></div> : null}</div>
+      <div className="resume">{v.remise ? <><div><span>Sous-total</span><span>{m(t.sous)}</span></div><div><span>Remise {v.remise} %</span><span>−{m(t.remise)}</span></div></> : null}<div className="tot"><span>Total</span><span>{m(t.total)}</span></div><Ancienne n={t.total} m={v.monnaie} />{v.acompte ? <div><span>À payer au démarrage ({v.acompte} %)</span><strong>{m(t.acompte)}</strong></div> : null}</div>
       {v.delai ? <p style={{ margin: '20px 0 0' }}><strong>Délai :</strong> {v.delai}</p> : null}{v.note ? <p style={{ margin: '12px 0 0', whiteSpace: 'pre-line' }}>{v.note}</p> : null}</div>
   );
 }
@@ -37,7 +39,7 @@ export function LaFacture({ d, f, S, M }) {
   const t = total(f), m = (n) => argent(n, f.monnaie);
   return <div className="devis"><div className="entete"><div><h1 className="tdoc">Facture {f.numero}</h1><p className="gris">Du {jour(f.date)}{f.devis ? `, sur le devis ${f.devis}` : ''}</p><p style={{ margin: '10px 0 0' }}><PuceF f={f} /></p></div><Vendeur S={S} M={M} /></div><Pour d={d} />
     <table><thead><tr><th>Prestation</th><th className="n">Quantité</th><th className="n">Prix unitaire</th><th className="n">Total</th></tr></thead><tbody>{f.lignes.map((l, i) => <tr key={i}><td>{l.texte}{l.qte !== 1 ? <span className="gris qt"> × {l.qte}</span> : null}</td><td className="n">{l.qte}</td><td className="n">{m(l.prix)}</td><td className="n">{m(l.qte * l.prix)}</td></tr>)}</tbody></table>
-    <div className="resume">{f.remise ? <><div><span>Sous-total</span><span>{m(t.sous)}</span></div><div><span>Remise {f.remise} %</span><span>−{m(t.remise)}</span></div></> : null}<div className="tot"><span>{f.paye ? 'Total payé' : 'Total à payer'}</span><span>{m(t.total)}</span></div></div>
+    <div className="resume">{f.remise ? <><div><span>Sous-total</span><span>{m(t.sous)}</span></div><div><span>Remise {f.remise} %</span><span>−{m(t.remise)}</span></div></> : null}<div className="tot"><span>{f.paye ? 'Total payé' : 'Total à payer'}</span><span>{m(t.total)}</span></div><Ancienne n={t.total} m={f.monnaie} /></div>
     {f.annulee ? null : f.paye ? <p style={{ margin: '20px 0 0' }}><strong>Payée le {jour(f.paye.date)}</strong> ({f.paye.moyen})</p> : <p style={{ margin: '20px 0 0' }}><strong>{f.echeance ? 'À payer avant le ' + jour(f.echeance) : 'À payer à la réception'}</strong></p>}
     {!f.paye && !f.annulee && M.paiement ? <p style={{ margin: '12px 0 0', whiteSpace: 'pre-line' }}><strong>Comment payer</strong><br />{M.paiement}</p> : null}{f.note ? <p style={{ margin: '12px 0 0', whiteSpace: 'pre-line' }}>{f.note}</p> : null}</div>;
 }
