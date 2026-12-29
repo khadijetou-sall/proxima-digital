@@ -88,3 +88,7 @@ dl{margin:14px 0 0;display:grid;gap:11px}dt{font-weight:650}dd{margin:0;color:#3
 
 .tdoc{margin:0 0 4px;font-size:25px;line-height:1.2;letter-spacing:-.02em}.devis td.vu.vu{display:table-cell;white-space:normal}.compte{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin:18px 0}.compte>div{background:#fff;border:1px solid #E3E6EE;border-radius:18px;padding:16px 18px}.compte strong{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.fac{border-top:1px solid #E3E6EE;padding:16px 0 4px;margin-top:16px}
 #factures{scroll-margin-top:84px}@page{margin:16mm}
+
+/* Espace client : créer un compte ou se connecter */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:18px;background:#E9EEF8}.duo button{min-height:50px;padding:0 8px;border:0;border-radius:14px;background:none;color:#3C4660;font:650 16px var(--titre);cursor:pointer}.duo button[aria-pressed=true]{background:#fff;color:#12287A;box-shadow:0 2px 8px rgba(18,40,122,.16)}
+a.ajout{color:inherit;text-decoration:none}a.ajout:hover{color:inherit}.etq{display:flex;flex-wrap:wrap;gap:8px}.ajout .etq{margin-top:16px}.etq span{padding:5px 13px;border-radius:99px;background:#E9F0FD;color:#12287A;font-size:14px;font-weight:600}.ajout .voirs{display:flex;align-items:center;gap:8px;margin-top:18px;color:#1757C2;font-weight:650;font-family:var(--titre)}

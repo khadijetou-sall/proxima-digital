@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { upload } from '@vercel/blob/client';
 import { Entete, Pied } from '@/composants/Cadre';
-import { ClipboardCheck, Globe, LayoutDashboard, Languages, Lightbulb, Link2, Megaphone, MessageCircle, Palette, Paperclip, Plus, Send, Share2, Smartphone, X } from 'lucide-react';
+import { ClipboardCheck, Globe, LayoutDashboard, Languages, Lightbulb, Link2, Megaphone, MessageCircle, Palette, Paperclip, Plus, Send, Share2, Smartphone, UserPlus, X } from 'lucide-react';
 import { DELAIS, MAIL, SERVICES, lienWa, numero, versLien } from '@/lib/base';
 import { toutesLesLangues } from '@/lib/langues';
 
@@ -45,6 +45,7 @@ export default function Devis({ S }) {
     const base = { ...VIDE, ...(vieux || {}) }; if (!Array.isArray(base.exemples)) base.exemples = [];
     if (s) { const rep = { ...base.services[s.id] }, q = s.q.find((x) => x[3]?.includes(ch)); if (q) rep[q[0]] = q[2] === 'un' ? ch : [...new Set([...(rep[q[0]] || []), ch])]; base.services = { ...base.services, [s.id]: rep }; if (ch && !q) base.projet = base.projet || 'Je suis intéressé par : ' + ch.slice(0, 80) + '.'; }
     setC(base);
+    fetch('/api/client').then((r) => r.json()).then((x) => { if (x.nom) setC((o) => ({ ...o, nom: o.nom || x.nom, mail: o.mail || x.mail })); }).catch(() => {});
   }, []);
   useEffect(() => { if (c !== VIDE) try { sessionStorage.setItem('devis', JSON.stringify(c)); } catch (_) {} }, [c]);
   const choisis = SERVICES.filter((s) => c.services[s.id]);
@@ -70,7 +71,7 @@ export default function Devis({ S }) {
       if (!r.ok) throw new Error(j.erreur || 'L’envoi n’a pas marché. Réessayez dans un instant.');
       const lien = location.origin + '/suivi/' + i, msg = `Bonjour Proxima Digital, je suis ${c.nom.trim()}${c.entreprise.trim() ? ' (' + c.entreprise.trim() + ')' : ''}.\nJe souhaite un devis pour : ${choisis.map((s) => s.nom).join(', ')}.\n\nMon cahier des charges :\n${lien}`;
       try { sessionStorage.removeItem('devis'); } catch (_) {}
-      setFini({ wa: lienWa(S.whatsapp, msg), lien }); setTimeout(() => haut.current?.scrollIntoView({ block: 'start' }), 0);
+      setFini({ wa: lienWa(S.whatsapp, msg), lien, id: i, relie: j.relie }); setTimeout(() => haut.current?.scrollIntoView({ block: 'start' }), 0);
     } catch (x) { setErr(x.message); } finally { setEnvoi(''); }
   };
   return (<>
@@ -78,7 +79,7 @@ export default function Devis({ S }) {
     <main className="page" ref={haut} tabIndex={-1} style={{ outline: 'none', scrollMarginTop: 0 }}>
       {fini ? <div className="boite"><h2>Dernière étape : prévenez-nous</h2><p className="gris">Votre demande est enregistrée. Envoyez-la sur WhatsApp pour que nous préparions votre devis.</p>
         <a className="btn bv" style={{ width: '100%', marginTop: 22 }} href={fini.wa}><MessageCircle size={20} aria-hidden="true" />Envoyer sur WhatsApp</a>
-        <p style={{ margin: '22px 0 0' }}>Votre devis s’affichera sur <a href={fini.lien}>votre page personnelle</a>. Gardez ce lien : lui seul permet de l’ouvrir.</p></div>
+        <p style={{ margin: '22px 0 0' }}>Votre devis s’affichera sur <a href={fini.lien}>votre page personnelle</a>. {fini.relie ? 'Vous le retrouvez aussi dans votre ' : 'Gardez ce lien : lui seul permet de l’ouvrir.'}{fini.relie ? <a href="/client">espace client</a> : null}{fini.relie ? '.' : ''}</p>{fini.relie ? null : <><p style={{ margin: '18px 0 0' }}>Pour ne pas le perdre, créez votre compte : votre demande y sera déjà.</p><a className="btn b2 bord" style={{ marginTop: 14 }} href={'/client?d=' + fini.id}><UserPlus size={19} aria-hidden="true" />Créer mon compte</a></>}</div>
       : <form onSubmit={envoyer} noValidate>
         <ol className="pas" aria-hidden="true">{TITRES.map((t, i) => <li key={t} className={i <= n ? 'fait2' : undefined} />)}</ol>
         <p className="gris" style={{ margin: '0 0 6px' }}>Étape {n + 1} sur 4</p>

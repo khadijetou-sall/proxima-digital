@@ -18,6 +18,7 @@ export default async function Page({ params }) {
       {d.devis && d.statut !== 'refuse' ? <div className="boite"><LeDevis d={d} S={S} /><Reponse id={id} numero={d.devis.numero} date={d.devis.date} nom={d.champs.nom} statut={d.statut} expire={expire} wa={S.whatsapp} /></div> : null}
       <MesFactures d={d} />
       <div className="boite noimp"><h2>Votre demande</h2>{d.retour ? <dl><div><dt>Changement demandé</dt><dd>{d.retour}</dd></div></dl> : null}<CahierDesCharges d={d} /></div>
+      {!d.client && !adm ? <div className="boite noimp"><h2>Retrouvez ce projet facilement</h2><p className="gris">Ajoutez-le à votre espace client : plus besoin de garder le lien.</p><a className="btn b1" style={{ marginTop: 18 }} href={'/client?d=' + id}>Ajouter à mon espace client</a></div> : null}
     </main><Pied S={S} sansBulle />
   </>);
 }

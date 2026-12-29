@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { changerLeMien, cleValable, connecter, creerPremier, dejaCree, fermerSession, moi, refus } from '@/lib/comptes';
 import { changer } from '@/lib/contenu';
 import { changerSuivi, demandesPar, effacer, enregistrer, lire, nettoyer, nettoyerDevis, nettoyerFacture, nettoyerPaiement, nouvelId, prochainNumero } from '@/lib/demandes';
-import { donnerAcces, oublierDemande } from '@/lib/clients';
+import { donnerAcces, nouvelleCle, oublierDemande, tousLesClients } from '@/lib/clients';
 import { abonnes, desinscrire } from '@/lib/newsletter';
 import { STATUTS, etape, numero, resteDevis, total } from '@/lib/base';
 import { MONNAIES } from '@/lib/pays';
@@ -64,3 +64,5 @@ export async function accesClient(id) {
 }
 export async function lireAbonnes() { if (!(await moi())) return FINI; try { return { ok: true, L: await abonnes() }; } catch (e) { return rate(e, 'La liste n’a pas pu être lue.'); } }
 export async function retirerAbonne(m) { if (!(await moi())) return FINI; try { await desinscrire(String(m).slice(0, 120)); return { ok: true }; } catch (e) { return rate(e, 'L’adresse n’a pas pu être retirée.'); } }
+export async function lireClients() { if (!(await moi())) return FINI; try { return { ok: true, L: await tousLesClients() }; } catch (e) { return rate(e, 'La liste n’a pas pu être lue.'); } }
+export async function lienClient(id) { if (!(await moi())) return FINI; try { const r = await nouvelleCle(String(id)); return r ? { ok: true, ...r } : { erreur: 'Ce compte n’a pas d’e-mail.' }; } catch (e) { return rate(e, 'Le lien n’a pas pu être créé.'); } }

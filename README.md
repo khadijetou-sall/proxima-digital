@@ -9,9 +9,10 @@ Site de l’agence, avec demande de devis, suivi client et espace admin. Next.js
 | `/suivi/…` | Page personnelle du client : devis à accepter, avancement |
 | `/suivi/…/FA-…` | Une facture (ou un reçu, `RE-…`), à imprimer ou garder en PDF |
 | `/votre-idee` | Aide aux porteurs de projet |
-| `/client` | Espace client : ses projets, ses devis, l’avancement |
+| `/client` | Espace client : créer un compte, se connecter, ses projets, ses devis, l’avancement |
+| `/client/compte` | Le client change son nom, son e-mail ou son mot de passe |
 | `/newsletter/arret` | Se désinscrire de la newsletter |
-| `/admin` | Demandes, devis, factures, reçus, accès clients, newsletter, réalisations, tarifs, réglages |
+| `/admin` | Demandes, devis, factures, reçus, comptes clients, newsletter, réalisations, tarifs, réglages |
 
 ## Travailler dessus
 
