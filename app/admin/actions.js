@@ -31,11 +31,11 @@ export async function garder(partie, valeur) {
 export async function plusAnciennes(suite) { if (!(await moi())) return FINI; try { return { ok: true, ...(await demandesPar(String(suite || ''))) }; } catch (e) { return rate(e, 'La suite n’a pas pu être chargée.'); } }
 const finir = async (id, f, m) => { if (!(await moi())) return FINI; try { await changerSuivi(String(id), f); return { ok: true, d: await lire(String(id)) }; } catch (e) { return rate(e, m); } };
 export async function garderDevis(id, o) {
-  return finir(id, async (s) => { const d = nettoyerDevis(o); return { ...s, statut: ['accepte', 'encours', 'livre'].includes(s.statut) && JSON.stringify(nettoyerDevis(s.devis)) === JSON.stringify(d) ? s.statut : 'envoye', accepte: null, retour: null, devis: { ...d, numero: s.devis?.numero || (await prochainNumero()), date: new Date().toISOString() } }; }, 'Le devis n’a pas pu être enregistré.');
+  return finir(id, async (s) => { const d = nettoyerDevis(o); return { ...s, statut: s.devis && ['accepte', 'encours', 'livre'].includes(s.statut) && JSON.stringify(nettoyerDevis(s.devis)) === JSON.stringify(d) ? s.statut : 'envoye', accepte: null, retour: null, devis: { ...d, numero: s.devis?.numero || (await prochainNumero()), date: new Date().toISOString() } }; }, 'Le devis n’a pas pu être enregistré.');
 }
 export async function mettreStatut(id, statut) { return finir(id, (s) => { if (!Object.hasOwn(STATUTS, statut)) throw new Error('Statut inconnu.'); return { ...s, statut, projet: statut === 'livre' ? { ...s.projet, avance: 100, jours: 0 } : s.projet }; }, 'Le statut n’a pas changé.'); }
 export async function garderProjet(id, o) {
-  return finir(id, (s) => { const a = Math.max(0, Math.min(100, Math.round(Number(o?.avance) || 0))); return { ...s, statut: a >= 100 ? 'livre' : 'encours', projet: { avance: a, etape: etape(a), jours: Math.max(0, Math.min(999, Math.round(Number(o?.jours) || 0))), message: bloc(o?.message, 600), lien: /^https:\/\/\S+$/.test(ligne(o?.lien, 200)) ? ligne(o.lien, 200) : '', date: new Date().toISOString() } }; }, 'L’avancement n’a pas été enregistré.');
+  return finir(id, (s) => { const a = Math.max(0, Math.min(100, Math.round(Number(o?.avance) || 0))); return { ...s, statut: a >= 100 ? 'livre' : ['envoye', 'modif'].includes(s.statut) ? s.statut : 'encours', projet: { avance: a, etape: etape(a), jours: Math.max(0, Math.min(999, Math.round(Number(o?.jours) || 0))), message: bloc(o?.message, 600), lien: /^https:\/\/\S+$/.test(ligne(o?.lien, 200)) ? ligne(o.lien, 200) : '', date: new Date().toISOString() } }; }, 'L’avancement n’a pas été enregistré.');
 }
 // Taux du jour pour 1 €, gardés 12 heures. Source : exchangerate-api.com
 export async function lireTaux() {

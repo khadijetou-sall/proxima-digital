@@ -14,7 +14,7 @@ export default async function Page({ params }) {
   return (<>
     <section className="dk haut"><Entete /><div className="dedans" style={{ maxWidth: 860, paddingLeft: 20, paddingRight: 20 }}><h1 style={{ margin: 0, fontSize: 'clamp(31px,5vw,52px)', lineHeight: 1.08, letterSpacing: '-.035em' }}>{t}</h1><p>{s}</p>{adm ? <a className="btn b2 mini" style={{ marginTop: 20 }} href={'/admin?d=' + id}>{d.devis ? 'Ouvrir dans l’admin' : 'Faire le devis'}</a> : null}</div></section>
     <main className="page">
-      {d.projet && ['encours', 'livre'].includes(d.statut) ? <div className="boite noimp"><Avancement p={d.projet} /></div> : null}
+      {d.projet && d.statut !== 'refuse' ? <div className="boite noimp"><Avancement p={d.projet} /></div> : null}
       {d.devis && d.statut !== 'refuse' ? <div className="boite"><LeDevis d={d} S={S} /><Reponse id={id} numero={d.devis.numero} date={d.devis.date} nom={d.champs.nom} statut={d.statut} expire={expire} wa={S.whatsapp} /></div> : null}
       <MesFactures d={d} />
       <div className="boite noimp"><h2>Votre demande</h2>{d.retour ? <dl><div><dt>Changement demandé</dt><dd>{d.retour}</dd></div></dl> : null}<CahierDesCharges d={d} /></div>

@@ -22,7 +22,7 @@ export function LeDevis({ d, S }) {
   );
 }
 export function Avancement({ p }) {
-  return <><div className="entete"><h2>{p.etape}, {p.avance} %</h2>{p.jours && p.avance < 100 ? <span className="puce" style={{ background: '#D5F4FB', color: '#0A4A5C' }}>{p.jours} {p.jours > 1 ? 'jours restants' : 'jour restant'}</span> : null}</div>
+  return <><div className="entete"><h2>Votre projet est à {p.avance} %</h2>{p.jours && p.avance < 100 ? <span className="puce" style={{ background: '#D5F4FB', color: '#0A4A5C' }}>{p.jours} {p.jours > 1 ? 'jours restants' : 'jour restant'}</span> : null}</div>
     <div className="barre" role="progressbar" aria-valuenow={p.avance} aria-valuemin={0} aria-valuemax={100} aria-label="Avancement du projet"><i style={{ width: p.avance + '%' }} /></div>
     <ol className="etapes">{ETAPES.map((e) => <li key={e[0]} className={e[1] === p.etape ? 'ici' : undefined}>{e[1]}</li>)}</ol>
     {p.message ? <p style={{ whiteSpace: 'pre-line', margin: '20px 0 0' }}>{p.message}</p> : null}{p.lien ? <a className="btn b1 mini" style={{ marginTop: 18 }} href={p.lien} rel="noreferrer">Voir le travail en cours</a> : null}</>;
